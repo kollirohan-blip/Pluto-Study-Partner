@@ -319,7 +319,7 @@ export function drawPanel(kind, W = 1024, H = 576) {
     ctx.fillText('DP/IP DEPTH RATIO', 48, 60);
     finger(ctx, 40, 50, 0.9, 'rgba(94,242,222,0.9)', 3);
     ctx.strokeStyle = fg; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
-    for (const [x, a, b] of [[520, 232, 448], [700, 228, 417]]) {
+    for (const [x, a, b] of [[500, 230, 423], [642, 240, 411]]) {
       ctx.beginPath(); ctx.moveTo(40 + x * 0.9, 50 + a * 0.9); ctx.lineTo(40 + x * 0.9, 50 + b * 0.9); ctx.stroke();
     }
     ctx.setLineDash([]);

@@ -8,42 +8,65 @@ export const FIG_H = 600;
 
 // Landmarks (normalized space)
 export const LM = {
-  nailFold: [700, 228], // proximal nail fold: vertex of the Lovibond angle
-  tip: [905, 292], // free edge of the nail plate
-  dipDorsal: [520, 232], // distal interphalangeal joint, dorsal
-  dipVentral: [520, 448], // DIP crease, ventral
-  dpVentral: [700, 417], // pad directly below the nail fold
-  pad: [940, 372],
+  nailFold: [642, 240], // proximal nail fold: vertex of the Lovibond angle
+  tip: [904, 272], // free edge of the nail plate
+  dipDorsal: [500, 229], // distal interphalangeal joint, dorsal
+  dipVentral: [500, 428], // middle phalanx pad at the DIP joint
+  dpVentral: [642, 411], // pad directly below the nail fold
+  pad: [938, 344], // fingertip, most distal point
 };
 
 // Each path: start point + list of cubic segments [c1x,c1y,c2x,c2y,x,y]
+// Middle phalanx -> DIP knuckle -> shallow valley -> cuticle
 export const DORSAL = {
-  start: [0, 250],
+  start: [0, 252],
   segs: [
-    [200, 238, 380, 226, 520, 232],
-    [600, 222, 664, 220, 700, 228],
+    [150, 246, 320, 230, 450, 228],
+    [510, 227, 548, 236, 584, 242],
+    [606, 245, 626, 243, 642, 240],
   ],
 };
 
+// Nail plate: rises ~17 deg out of the fold, gentle dome, curls to the free edge
 export const NAIL_TOP = {
-  start: [700, 228],
-  segs: [[760, 213, 862, 226, 905, 292]],
-};
-
-export const NAIL_BED = {
-  start: [700, 240],
-  segs: [[758, 225, 850, 238, 893, 300]],
-};
-
-export const TIP_AND_VENTRAL = {
-  start: [905, 292],
+  start: [642, 240],
   segs: [
-    [940, 312, 952, 362, 928, 396],
-    [890, 425, 820, 422, 740, 418],
-    [640, 414, 580, 440, 520, 448],
-    [380, 452, 200, 446, 0, 440],
+    [700, 220, 790, 214, 850, 228],
+    [882, 236, 900, 252, 904, 270],
   ],
 };
+
+// Underside of the plate (nail bed line)
+export const NAIL_BED = {
+  start: [650, 249],
+  segs: [
+    [708, 230, 790, 225, 846, 238],
+    [874, 245, 890, 258, 894, 276],
+  ],
+};
+
+// Free edge -> hyponychium -> fingertip pad -> DIP crease -> middle phalanx pad
+export const TIP_AND_VENTRAL = {
+  start: [904, 270],
+  segs: [
+    [904, 276, 901, 279, 896, 280],
+    [922, 292, 940, 316, 938, 344],
+    [936, 378, 906, 404, 858, 414],
+    [800, 424, 720, 418, 660, 412],
+    [624, 409, 596, 409, 574, 412],
+    [562, 407, 552, 406, 543, 412],
+    [520, 424, 400, 440, 240, 436],
+    [150, 432, 60, 428, 0, 426],
+  ],
+};
+
+// Fine anatomy for line drawings: lunula, cuticle, knuckle wrinkles, DIP crease
+export const DETAILS = [
+  'M651 249 Q676 234 702 238',
+  'M622 246 Q636 237 656 238',
+  'M471 238 q7 -4 14 0 M482 233 q8 -5 16 0 M494 237 q9 -6 18 0',
+  'M553 409 q-3 9 -12 12',
+];
 
 // Display values for the callouts (illustrative within-range reading)
 export const READING = {
@@ -59,9 +82,8 @@ export function pathToSvg(p) {
   return d;
 }
 
-export const FINGER_OUTLINE_D = `${pathToSvg(DORSAL)} ${pathToSvg(NAIL_TOP).replace('M700 228', '')} ${pathToSvg(
-  TIP_AND_VENTRAL,
-).replace('M905 292', '')}`;
+const segsToSvg = (p) => p.segs.map((sg) => `C${sg.join(' ')}`).join(' ');
+export const FINGER_OUTLINE_D = `M${DORSAL.start.join(' ')} ${segsToSvg(DORSAL)} ${segsToSvg(NAIL_TOP)} ${segsToSvg(TIP_AND_VENTRAL)}`;
 
 function cubic(p0, c1, c2, p1, t) {
   const mt = 1 - t;
@@ -116,3 +138,41 @@ export function figureBox(w, h) {
   const bh = bw * (FIG_H / FIG_W);
   return { x: w - bw + w * 0.04, y: h - bh * MOBILE_FIG_VISIBLE - MOBILE_FIG_GAP, w: bw, h: bh };
 }
+
+/** Closed outline polygon (normalized space), finely sampled. */
+let OUTLINE = null;
+export function outlinePolygon() {
+  if (!OUTLINE) {
+    OUTLINE = samplePath(DORSAL, 40)
+      .concat(samplePath(NAIL_TOP, 40).slice(1))
+      .concat(samplePath(TIP_AND_VENTRAL, 40).slice(1));
+  }
+  return OUTLINE;
+}
+
+/**
+ * Vertical extent of the finger at x: [top, bottom] from every crossing of the
+ * closed outline. Works through the knuckle, the nail and the rounded tip.
+ */
+export function profileAt(x) {
+  const poly = outlinePolygon();
+  let top = Infinity, bot = -Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const [ax, ay] = poly[i];
+    const [bx, by] = poly[(i + 1) % poly.length];
+    if ((x < ax) === (x < bx)) continue;
+    const t = (x - ax) / (bx - ax || 1e-6);
+    const y = ay + (by - ay) * t;
+    if (y < top) top = y;
+    if (y > bot) bot = y;
+  }
+  return top === Infinity ? null : [top, bot];
+}
+
+/** Nail plate top/bottom at x, or null outside the plate. */
+export function nailAt(x) {
+  if (x < 646 || x > 902) return null;
+  return [yAt(samplePath(NAIL_TOP, 40), x), yAt(samplePath(NAIL_BED, 40), Math.min(x, 894))];
+}
+
+export const FINGER_X = [0, 938];

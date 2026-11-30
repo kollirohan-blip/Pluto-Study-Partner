@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import DiagnosticReveal from './DiagnosticReveal.jsx';
-import { FINGER_OUTLINE_D, figureBox, pathToSvg, NAIL_BED, MOBILE_FIG_GAP, MOBILE_FIG_VISIBLE } from '../../lib/fingerGeometry.js';
+import { FINGER_OUTLINE_D, DETAILS, figureBox, pathToSvg, NAIL_BED, MOBILE_FIG_GAP, MOBILE_FIG_VISIBLE } from '../../lib/fingerGeometry.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -129,7 +129,7 @@ export default function Hero({ reduced, coarse }) {
             <defs>
               <linearGradient id="nv-fade" x1="0" x2="1" y1="0" y2="0">
                 <stop offset="0" stopColor="#fff" stopOpacity="0" />
-                <stop offset="0.24" stopColor="#fff" stopOpacity="1" />
+                <stop offset="0.42" stopColor="#fff" stopOpacity="1" />
               </linearGradient>
               <mask id="nv-fade-mask">
                 <rect width="1000" height="600" fill="url(#nv-fade)" />
@@ -154,6 +154,9 @@ export default function Hero({ reduced, coarse }) {
                 vectorEffect="non-scaling-stroke"
                 opacity="0.5"
               />
+              {DETAILS.map((d) => (
+                <path key={d} data-draw d={d} pathLength="1" strokeDasharray="1" strokeWidth="0.9" vectorEffect="non-scaling-stroke" opacity="0.55" />
+              ))}
             </g>
           </svg>
         )}

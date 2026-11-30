@@ -9,7 +9,8 @@ import {
   FIG_H,
   figureBox,
   samplePath,
-  yAt,
+  profileAt,
+  DETAILS,
 } from './fingerGeometry.js';
 
 const C = {
@@ -115,68 +116,107 @@ function drawGrid(ctx, w, h) {
   }
 }
 
-function drawFingerMesh(ctx, P, s, box) {
-  const dorsal = samplePath(DORSAL);
-  const ventralLow = samplePath({ start: [740, 418], segs: TIP_AND_VENTRAL.segs.slice(2) });
+function outlinePath(ctx, P) {
+  ctx.beginPath();
+  tracePath(ctx, P, DORSAL);
+  tracePath(ctx, P, NAIL_TOP, true);
+  tracePath(ctx, P, TIP_AND_VENTRAL, true);
+  ctx.closePath();
+}
 
+function drawFingerMesh(ctx, P, s, box) {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
-  // Longitudinal contour lines (lofted between dorsal and ventral)
-  const N = 9;
-  for (let k = 1; k < N; k++) {
-    const t = k / N;
+  // Soft volume fill: lit from above, so the form reads as round
+  outlinePath(ctx, P);
+  const [, gTop] = P(0, 220);
+  const [, gBot] = P(0, 440);
+  const vol = ctx.createLinearGradient(0, gTop, 0, gBot);
+  vol.addColorStop(0, `rgba(${C.line}, 0.10)`);
+  vol.addColorStop(0.45, `rgba(${C.line}, 0.03)`);
+  vol.addColorStop(1, `rgba(${C.line}, 0.08)`);
+  ctx.fillStyle = vol;
+  ctx.fill();
+
+  ctx.save();
+  outlinePath(ctx, P);
+  ctx.clip();
+
+  // Longitudinal lines wrapped around the volume (projected meridians)
+  const meridians = [-0.78, -0.55, -0.3, -0.08, 0.14, 0.36, 0.58, 0.8];
+  for (const m of meridians) {
+    const phi = m * (Math.PI / 2); // -90 top .. +90 bottom (side view)
     ctx.beginPath();
-    for (let x = 0; x <= 860; x += 8) {
-      const yd = yAt(dorsal, Math.min(x, 700)) + (x > 700 ? (x - 700) * 0.18 : 0);
-      const yv = x <= 740 ? yAt(ventralLow, x) : 418 - (x - 740) * 0.05;
-      const bulge = Math.sin(t * Math.PI) * 6;
-      const y = yd + (yv - yd) * t + bulge * (t - 0.5);
-      const [px, py] = P(x, y);
-      if (x === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+    let started = false;
+    for (let x = 0; x <= 940; x += 6) {
+      const pr = profileAt(x);
+      if (!pr) continue;
+      const cy = (pr[0] + pr[1]) / 2;
+      const ry = (pr[1] - pr[0]) / 2;
+      const [px, py] = P(x, cy + Math.sin(phi) * ry);
+      if (!started) {
+        ctx.moveTo(px, py);
+        started = true;
+      } else ctx.lineTo(px, py);
     }
-    ctx.strokeStyle = `rgba(${C.line}, ${0.12 + 0.16 * Math.sin(t * Math.PI)})`;
+    const a = 0.1 + 0.2 * Math.cos(phi);
+    ctx.strokeStyle = `rgba(${C.line}, ${a})`;
     ctx.lineWidth = 1;
     ctx.stroke();
   }
 
-  // Cross-section rings
-  for (let x = 40; x <= 860; x += 55) {
-    const yd = yAt(dorsal, Math.min(x, 700)) + (x > 700 ? (x - 700) * 0.18 : 0);
-    const yv = x <= 740 ? yAt(ventralLow, x) : 418 - (x - 740) * 0.05;
-    const [cx, cy] = P(x, (yd + yv) / 2);
-    const ry = ((yv - yd) / 2) * s;
-    const rx = 16 * s;
+  // Cross-section rings: front half solid, far half dashed
+  for (let x = 30; x <= 925; x += 42) {
+    const pr = profileAt(x);
+    if (!pr) continue;
+    const cy = (pr[0] + pr[1]) / 2;
+    const ry = ((pr[1] - pr[0]) / 2) * s;
+    const rx = Math.max(2, ry * 0.2);
+    const [cx, py] = P(x, cy);
     ctx.beginPath();
-    ctx.ellipse(cx, cy, rx, ry, 0, -Math.PI / 2, Math.PI / 2);
-    ctx.strokeStyle = `rgba(${C.line}, 0.32)`;
+    ctx.ellipse(cx, py, rx, ry, 0, -Math.PI / 2, Math.PI / 2);
+    ctx.strokeStyle = `rgba(${C.line}, 0.3)`;
     ctx.setLineDash([]);
     ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(cx, cy, rx, ry, 0, Math.PI / 2, (3 * Math.PI) / 2);
-    ctx.strokeStyle = `rgba(${C.line}, 0.14)`;
+    ctx.ellipse(cx, py, rx, ry, 0, Math.PI / 2, (3 * Math.PI) / 2);
+    ctx.strokeStyle = `rgba(${C.line}, 0.12)`;
     ctx.setLineDash([2, 4]);
     ctx.stroke();
     ctx.setLineDash([]);
   }
 
-  // Nail plate fill
+  // Fingerprint ridges on the pad (whorl centred under the nail's distal third)
+  const [wx, wy] = P(868, 392);
+  ctx.strokeStyle = `rgba(${C.line}, 0.22)`;
+  ctx.lineWidth = 0.8;
+  for (let r = 6; r < 110; r += 6) {
+    ctx.beginPath();
+    ctx.ellipse(wx, wy, r * s * 1.25, r * s * 0.5, -0.12, Math.PI * 0.05, Math.PI * 0.95);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Nail plate: filled, with the lunula
   ctx.beginPath();
   tracePath(ctx, P, NAIL_TOP);
   const bed = samplePath(NAIL_BED).reverse();
   for (const [x, y] of bed) ctx.lineTo(...P(x, y));
   ctx.closePath();
-  ctx.fillStyle = `rgba(${C.line}, 0.12)`;
+  const [nx0] = P(642, 0);
+  const [nx1] = P(904, 0);
+  const ng = ctx.createLinearGradient(nx0, 0, nx1, 0);
+  ng.addColorStop(0, `rgba(${C.line}, 0.32)`);
+  ng.addColorStop(0.25, `rgba(${C.line}, 0.16)`);
+  ng.addColorStop(1, `rgba(${C.line}, 0.24)`);
+  ctx.fillStyle = ng;
   ctx.fill();
 
   // Outline
   ctx.lineWidth = 1.6;
   ctx.strokeStyle = `rgba(${C.line}, 0.95)`;
-  ctx.beginPath();
-  tracePath(ctx, P, DORSAL);
-  tracePath(ctx, P, NAIL_TOP, true);
-  tracePath(ctx, P, TIP_AND_VENTRAL, true);
+  outlinePath(ctx, P);
   ctx.stroke();
   ctx.lineWidth = 1;
   ctx.strokeStyle = `rgba(${C.line}, 0.7)`;
@@ -184,8 +224,17 @@ function drawFingerMesh(ctx, P, s, box) {
   tracePath(ctx, P, NAIL_BED);
   ctx.stroke();
 
+  // Anatomy details (lunula, cuticle, knuckle wrinkles, crease)
+  ctx.save();
+  ctx.translate(...P(0, 0));
+  ctx.scale(s, box.h / FIG_H);
+  ctx.lineWidth = 1 / s;
+  ctx.strokeStyle = `rgba(${C.line}, 0.75)`;
+  for (const d of DETAILS) ctx.stroke(new Path2D(d));
+  ctx.restore();
+
   // Fade the cut end of the finger into the background
-  const fadeW = box.w * 0.22;
+  const fadeW = box.w * 0.4;
   const g = ctx.createLinearGradient(box.x, 0, box.x + fadeW, 0);
   g.addColorStop(0, 'rgba(6, 16, 21, 1)');
   g.addColorStop(1, 'rgba(6, 16, 21, 0)');
@@ -199,7 +248,7 @@ function drawLovibond(ctx, P, s) {
   // Lovibond angle is measured through the dorsal side: proximal nail fold skin
   // vs nail plate. Normal ~160 deg (slight valley), clubbing >= 180 deg.
   const deg = Math.PI / 180;
-  const aProx = Math.atan2(-10, -180); // toward the proximal skin, left and slightly up
+  const aProx = Math.atan2(3, -80); // along the proximal fold skin, nearly level
   const aNail = aProx + READING.lovibond * deg; // clockwise on screen, through the top
   const aFlat = aProx + Math.PI; // 180 deg continuation
 
@@ -307,7 +356,7 @@ function drawLandmarks(ctx, P) {
 
 function drawRoi(ctx, P, box) {
   const [x0, y0] = P(330, 150);
-  const [x1, y1] = P(985, 505);
+  const [x1, y1] = P(985, 535);
   const k = 14;
   ctx.strokeStyle = `rgba(${C.line}, 0.85)`;
   ctx.lineWidth = 1.2;

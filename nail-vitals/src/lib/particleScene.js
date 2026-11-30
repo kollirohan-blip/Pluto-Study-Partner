@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DORSAL, NAIL_TOP, TIP_AND_VENTRAL, samplePath, yAt } from './fingerGeometry.js';
+import { profileAt, nailAt } from './fingerGeometry.js';
 import { glDpr } from './useNearViewport.js';
 
 const NOISE = /* glsl */ `
@@ -64,6 +64,7 @@ const NOISE = /* glsl */ `
 const VERT = /* glsl */ `
   attribute vec4 aRand;
   attribute float aKind;
+  attribute vec3 aNormal;
   uniform float uTime;
   uniform float uPixel;
   uniform float uSize;
@@ -101,8 +102,15 @@ const VERT = /* glsl */ `
     float depth = -mv.z;
     float blur = clamp(abs(depth - uFocus) / 4.0, 0.0, 1.0);
     float size = uSize * (0.6 + aRand.z * 0.8) * (aKind > 0.5 ? 1.25 : 1.0);
-    gl_PointSize = size * uPixel * (1.0 + blur * 2.2) / depth;
-    vAlpha = mix(0.9, 0.18, blur) * (aKind > 1.5 ? 1.0 : 0.75);
+    gl_PointSize = size * uPixel * (1.0 + blur * 2.2) / depth * (aKind > 1.5 ? 0.85 : 1.0);
+    // rim light + dim the far side so the volume reads as solid
+    vec3 n = normalize(mat3(viewMatrix) * mat3(modelMatrix) * aNormal);
+    vec3 vdir = normalize(-mv.xyz);
+    float facing = dot(n, vdir);
+    float rim = pow(1.0 - abs(facing), 1.6);
+    float side = facing > 0.0 ? 1.0 : 0.22;
+    float base = aKind > 3.5 ? 0.95 : (aKind > 2.5 ? 1.1 : (aKind > 1.5 ? 0.62 : (aKind > 0.5 ? 1.15 : 0.9)));
+    vAlpha = mix(0.95, 0.18, blur) * base * side * (0.6 + 0.85 * rim) * aRand.w;
     vKind = aKind;
   }
 `;
@@ -118,75 +126,153 @@ const FRAG = /* glsl */ `
     vec3 teal = vec3(0.37, 0.95, 0.87);
     vec3 white = vec3(0.92, 0.97, 0.96);
     vec3 amber = vec3(1.0, 0.71, 0.28);
-    vec3 col = vKind > 1.5 ? white : (vKind > 0.5 ? mix(teal, white, 0.35) : teal);
+    vec3 col = teal;
+    if (vKind > 3.5) col = vec3(1.0);                        // lunula
+    else if (vKind > 2.5) col = vec3(0.55, 1.0, 0.92);      // fingerprint ridges
+    else if (vKind > 1.5) col = white;                       // nail plate
+    else if (vKind > 0.5) col = mix(teal, white, 0.35);      // wireframe lines
     col = mix(col, amber, vHeat * 0.35);
     gl_FragColor = vec4(col * a * vAlpha, a * vAlpha);
   }
 `;
 
+// Superellipse cross-section: flatter flanks than a tube, like a real finger
+const SE = 2 / 2.6;
+const sgnPow = (v, e) => Math.sign(v) * Math.abs(v) ** e;
+const NAIL_U = 0.8; // nail covers this fraction of the half-width
+
+function section(x) {
+  const pr = profileAt(x);
+  if (!pr) return null;
+  const cy = (pr[0] + pr[1]) / 2;
+  const ry = (pr[1] - pr[0]) / 2;
+  const rz = ry * (x > 640 ? 1.12 : 1.04);
+  return { cy, ry, rz };
+}
+
+function nailSpan(u) {
+  // curved cuticle (proximal) and free-edge boundaries across the nail width
+  return [646 + 26 * u * u, 902 - 34 * u * u];
+}
+
 function buildFinger(count) {
-  const dorsal = samplePath(DORSAL, 64).concat(samplePath(NAIL_TOP, 64).slice(1));
-  const ventral = samplePath({ start: [928, 396], segs: TIP_AND_VENTRAL.segs.slice(1) }, 64).reverse();
-  const X0 = 40, X1 = 935;
-  const profile = (x) => {
-    let top = yAt(dorsal, Math.min(x, 905));
-    let bot = yAt(ventral, Math.min(x, 928));
-    if (x > 880) {
-      // round off the fingertip
-      const k = (x - 880) / (X1 - 880);
-      const mid = (top + bot) / 2 + 12 * k;
-      const half = ((bot - top) / 2) * Math.sqrt(Math.max(0, 1 - k * k));
-      top = mid - half;
-      bot = mid + half;
-    }
-    return [top, bot];
-  };
+  const X0 = 230, X1 = 936; // distal phalanx + DIP joint, not the whole finger
   const pos = new Float32Array(count * 3);
+  const nrm = new Float32Array(count * 3);
   const rnd = new Float32Array(count * 4);
   const kind = new Float32Array(count);
   const S = 1 / 100;
-  for (let i = 0; i < count; i++) {
-    const r = Math.random();
-    let x, th, k = 0;
-    if (r < 0.66) {
-      x = X0 + Math.random() * (X1 - X0);
-      th = Math.random() * Math.PI * 2;
-    } else if (r < 0.84) {
-      // cross-section rings
-      x = X0 + Math.round(Math.random() * 22) * ((X1 - X0) / 22);
-      th = Math.random() * Math.PI * 2;
-      k = 1;
-    } else if (r < 0.94) {
-      // longitudinal lines
-      x = X0 + Math.random() * (X1 - X0);
-      th = (Math.floor(Math.random() * 14) / 14) * Math.PI * 2;
-      k = 1;
-    } else {
-      // nail plate (dorsal cap, distal third)
-      x = 700 + Math.random() * 200;
-      th = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
-      k = 2;
-    }
-    const [top, bot] = profile(x);
-    const cy = (top + bot) / 2;
-    const ry = (bot - top) / 2;
-    const rz = ry * 0.86;
-    const jitter = k ? 0.5 : 1.5;
-    const y = cy + Math.sin(th) * ry + (Math.random() - 0.5) * jitter;
-    const z = Math.cos(th) * rz + (Math.random() - 0.5) * jitter;
-    pos[i * 3] = (x - 490) * S;
+  let i = 0;
+
+  const push = (x, y, z, nx, ny, nz, k) => {
+    if (i >= count) return;
+    pos[i * 3] = (x - 600) * S;
     pos[i * 3 + 1] = -(y - 330) * S;
     pos[i * 3 + 2] = z * S;
+    const l = Math.hypot(nx, ny, nz) || 1;
+    nrm[i * 3] = nx / l;
+    nrm[i * 3 + 1] = -ny / l;
+    nrm[i * 3 + 2] = nz / l;
     rnd[i * 4] = Math.random();
     rnd[i * 4 + 1] = Math.random();
     rnd[i * 4 + 2] = Math.random();
-    rnd[i * 4 + 3] = Math.random();
+    rnd[i * 4 + 3] = Math.min(1, Math.max(0, (x - X0) / 150)) ** 1.5; // fade the cut end
     kind[i] = k;
-  }
+    i++;
+  };
+
+  // Point on the skin at x and section angle th (-pi/2 = dorsal, +pi/2 = ventral)
+  const skin = (x, th, k, jitter = 0) => {
+    const sc = section(x);
+    if (!sc) return false;
+    const sn = Math.sin(th), cs = Math.cos(th);
+    const y = sc.cy + sgnPow(sn, SE) * sc.ry + (Math.random() - 0.5) * jitter;
+    const z = sgnPow(cs, SE) * sc.rz + (Math.random() - 0.5) * jitter;
+    // skip skin hidden under the nail plate
+    if (k === 0 && sn < 0) {
+      const u = Math.abs(z) / (sc.rz * NAIL_U);
+      if (u < 1) {
+        const [a, b] = nailSpan(u);
+        if (x > a && x < b) return false;
+      }
+    }
+    push(x, y, z, 0, (y - sc.cy) / (sc.ry * sc.ry), z / (sc.rz * sc.rz), k);
+    return true;
+  };
+
+  const quota = (f) => Math.floor(count * f);
+  const until = (n, fn) => {
+    const end = Math.min(count, i + n);
+    let guard = 0;
+    while (i < end && guard++ < n * 20) fn();
+  };
+
+  // 1. skin surface
+  until(quota(0.5), () => skin(X0 + Math.random() * (X1 - X0), Math.random() * Math.PI * 2, 0, 1.2));
+  // 2. cross-section rings (match the diagnostic wireframe spacing)
+  until(quota(0.11), () => skin(30 + Math.floor(Math.random() * 22) * 42, Math.random() * Math.PI * 2, 1, 0.4));
+  // 3. meridians
+  until(quota(0.07), () => skin(X0 + Math.random() * (X1 - X0), (Math.floor(Math.random() * 16) / 16) * Math.PI * 2, 1, 0.4));
+  // 4. nail plate: domed across its width, raised off the bed, curved cuticle + free edge
+  until(quota(0.1), () => {
+    const u = Math.random() * 2 - 1;
+    const x = 640 + Math.random() * 266;
+    const [a, b] = nailSpan(Math.abs(u));
+    if (x < a || x > b) return;
+    const sc = section(x);
+    const nl = nailAt(Math.min(x, 900));
+    if (!sc || !nl) return;
+    const top = nl[0] - 1.5; // sits proud of the skin
+    const z = u * sc.rz * NAIL_U;
+    const y = top + (1 - Math.sqrt(1 - u * u * 0.9)) * sc.ry * 0.62;
+    const lunula = x < a + 38 && Math.abs(u) < 0.8 ? 4 : 2;
+    push(x, y, z, 0, -1, u * 0.6, lunula);
+  });
+  // 5. nail edges: lateral folds and the free edge line
+  until(quota(0.03), () => {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const along = Math.random();
+    const u = along < 0.75 ? 1 : Math.random();
+    const [a, b] = nailSpan(u);
+    const x = along < 0.75 ? a + Math.random() * (b - a) : b;
+    const sc = section(x);
+    const nl = nailAt(Math.min(x, 900));
+    if (!sc || !nl) return;
+    const z = side * u * sc.rz * NAIL_U;
+    const y = nl[0] - 1.5 + (1 - Math.sqrt(1 - u * u * 0.9)) * sc.ry * 0.62;
+    push(x, y, z, 0, -1, side * 0.6, 1);
+  });
+  // 6. fingerprint whorl on the pad (ventral, distal)
+  until(quota(0.12), () => {
+    const x = 740 + Math.random() * 196;
+    const th = Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+    const sc = section(x);
+    if (!sc) return;
+    const z = sgnPow(Math.cos(th), SE) * sc.rz;
+    const d = Math.hypot((x - 852) * 0.9, z * 1.3);
+    if (((d / 7.5) % 1) > 0.26) return;
+    skin(x, th, 3, 0.3);
+  });
+  // 7. knuckle wrinkles (dorsal DIP) and the ventral DIP crease
+  until(quota(0.03), () => {
+    if (Math.random() < 0.6) {
+      const line = Math.floor(Math.random() * 4);
+      const th = -Math.PI / 2 + (Math.random() - 0.5) * 1.3;
+      const x = 462 + line * 13 + Math.cos(th + Math.PI / 2) * 5;
+      skin(x, th, 1, 0.3);
+    } else {
+      const th = Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+      skin(548 + Math.random() * 4, th, 1, 0.3);
+    }
+  });
+  // fill whatever is left with skin
+  until(count - i, () => skin(X0 + Math.random() * (X1 - X0), Math.random() * Math.PI * 2, 0, 1.2));
+
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('aRand', new THREE.BufferAttribute(rnd, 4));
-  g.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
+  g.setAttribute('position', new THREE.BufferAttribute(pos.subarray(0, i * 3), 3));
+  g.setAttribute('aNormal', new THREE.BufferAttribute(nrm.subarray(0, i * 3), 3));
+  g.setAttribute('aRand', new THREE.BufferAttribute(rnd.subarray(0, i * 4), 4));
+  g.setAttribute('aKind', new THREE.BufferAttribute(kind.subarray(0, i), 1));
   return g;
 }
 
@@ -223,8 +309,9 @@ export class ParticleScene {
       blending: THREE.AdditiveBlending,
     });
     this.points = new THREE.Points(this.geo, this.mat);
-    this.points.rotation.set(0.12, -0.45, 0.06);
-    this.points.position.y = 0.5;
+    this.points.rotation.set(0.16, -0.62, 0.05); // three-quarter view: nail, flank and pad visible
+    this.points.position.set(0.9, 0.5, 0);
+    this.points.scale.setScalar(1.25);
     this.scene.add(this.points);
 
     // Pedestal: glowing ring
@@ -296,7 +383,7 @@ export class ParticleScene {
     this.t += dt;
     this.mat.uniforms.uTime.value = this.t;
     this.ringMat.uniforms.uTime.value = this.t;
-    this.points.rotation.y = -0.45 + Math.sin(this.t * 0.25) * 0.18;
+    this.points.rotation.y = -0.62 + Math.sin(this.t * 0.25) * 0.2;
 
     // Trail of recent cursor samples; weights ease out = spring back
     if (this.mouse && this.t - this.lastPush > 0.045) {
