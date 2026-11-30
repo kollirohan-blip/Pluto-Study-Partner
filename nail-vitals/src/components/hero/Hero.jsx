@@ -158,38 +158,15 @@ export default function Hero({ reduced, coarse }) {
           </svg>
         )}
 
-        {/* Nav */}
-        <header className="relative mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 pt-5 md:px-10 md:pt-7">
-          <a href="#" className="flex items-center gap-2.5" data-fade aria-label="Nail Vitals home">
-            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-              <path d="M2 15.5 H11 L19.5 6.5" stroke="currentColor" strokeWidth="1.6" />
-              <path d="M7 15.5 A4 4 0 0 1 9.6 12.1" stroke="currentColor" strokeWidth="1.2" />
-              <circle cx="11" cy="15.5" r="1.6" fill="currentColor" />
-            </svg>
-            <span className="text-[15px] font-semibold tracking-[-0.01em]">Nail Vitals</span>
-          </a>
-          <nav aria-label="Primary" className="hidden items-center gap-8 font-mono text-[11px] uppercase tracking-[0.14em] text-white/60 md:flex">
-            <a href="#method" className="transition-colors hover:text-white" data-fade>Method</a>
-            <a href="#method" className="transition-colors hover:text-white" data-fade>Evidence</a>
-            <a href="#method" className="transition-colors hover:text-white" data-fade>Privacy</a>
-          </nav>
-          <a
-            href="#get"
-            data-fade
-            className="rounded-full border border-white/80 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:bg-white hover:text-black"
-          >
-            Get the app
-          </a>
-        </header>
 
         {/* Body */}
-        <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pb-6 pt-14 md:px-10 md:pt-[7vh]">
+        <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pb-6 pt-24 md:px-10 md:pt-[14vh]">
           <p data-fade className="mb-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/65">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
             Digital clubbing screening · iOS
           </p>
 
-          <h1
+          <h2
             id="hero-title"
             className="max-w-[13ch] text-[clamp(2.75rem,6.8vw,6.5rem)] font-medium leading-[0.92] tracking-tightest"
           >
@@ -198,7 +175,7 @@ export default function Hero({ reduced, coarse }) {
                 <span data-line className="block">{l}</span>
               </span>
             ))}
-          </h1>
+          </h2>
 
           <div data-rule className="mt-8 h-px w-full max-w-[520px] bg-white/40" aria-hidden="true" />
 

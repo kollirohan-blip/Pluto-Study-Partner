@@ -1,5 +1,11 @@
 # Nail Vitals: landing page
 
+Page order: clip-path intro → fluid-reveal hero → 3D flythrough (How it works) → 3D product flip → particle fingertip → Genie feature cards → cylinder carousel → blueprint HUD → momentum field → hyperspace tunnel → CTA.
+
+WebGL sections (`phoneScene`, `particleScene`, `physicsScene`, `tunnelScene`, `FluidReveal`) share one lazy-loaded Three.js chunk, create their renderer only near the viewport (`useNearViewport`) and dispose it when scrolled away, so only one or two GL contexts are alive at a time. Flythrough, Genie, carousel, intro and HUD are CSS 3D / SVG / 2D canvas. Every section has a reduced-motion path; touch devices get lighter particle and body counts.
+
+`npx vite build --config vite.single.config.js` produces a single inlined HTML build for sharing.
+
 React + Vite + Tailwind landing page for Nail Vitals. This folder is self-contained and separate from the Pluto extension at the repo root.
 
 ```bash
