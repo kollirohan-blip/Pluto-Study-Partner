@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import DiagnosticReveal from './DiagnosticReveal.jsx';
-import summaryShot from '../../assets/screens/01-summary.webp';
+import summaryShot from '../../assets/screens/18-summary-dark.webp';
 import { openScan } from '../ScanVideo.jsx';
 import { FINGER_OUTLINE_D, DETAILS, figureBox, phoneBox, pathToSvg, NAIL_BED, MOBILE_FIG_GAP, MOBILE_FIG_VISIBLE } from '../../lib/fingerGeometry.js';
 
@@ -53,7 +53,8 @@ export default function Hero({ reduced, coarse }) {
   useLayoutEffect(() => {
     if (reduced) return undefined;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+      // plays as the hero arrives out of the tunnel warp
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: heroRef.current, start: 'top 75%', once: true } });
       tl.from('[data-line]', { yPercent: 110, duration: 1.3, stagger: 0.09 }, 0.1)
         .from('[data-fade]', { y: 14, autoAlpha: 0, duration: 1, stagger: 0.06 }, 0.45)
         .from('[data-rule]', { scaleX: 0, transformOrigin: '0 50%', duration: 1.2 }, 0.3)
@@ -87,7 +88,7 @@ export default function Hero({ reduced, coarse }) {
     <section
       ref={heroRef}
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden bg-paper"
+      className="relative isolate flex min-h-[100svh] w-full flex-col overflow-hidden bg-black"
       style={{ minHeight: 'max(100svh, 680px)' }}
     >
       {/* L0: paper + hairline grid */}
@@ -96,7 +97,7 @@ export default function Hero({ reduced, coarse }) {
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(10,15,18,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(10,15,18,0.045) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)',
           backgroundSize: '80px 80px',
           maskImage: 'radial-gradient(ellipse 80% 70% at 65% 55%, #000 30%, transparent 100%)',
           WebkitMaskImage: 'radial-gradient(ellipse 80% 70% at 65% 55%, #000 30%, transparent 100%)',
@@ -263,10 +264,10 @@ export default function Hero({ reduced, coarse }) {
           className="absolute z-20 m-0"
           style={{ left: phone.x, top: phone.y, width: phone.w }}
         >
-          <div className="rounded-[44px] bg-[#1b1f22] p-[7px] shadow-[0_40px_80px_-30px_rgba(10,15,18,0.45)]">
+          <div className="rounded-[44px] bg-[#2a2f33] p-[7px] shadow-[0_40px_120px_-30px_rgba(86,182,198,0.35)] ring-1 ring-white/10">
             <img src={summaryShot} alt="Nail Vitals Summary screen: nail angle 166.8°, Typical, below the 176° limit" className="block w-full rounded-[38px]" />
           </div>
-          <figcaption className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-ink/50">
+          <figcaption className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">
             Real app · sample history
           </figcaption>
         </figure>

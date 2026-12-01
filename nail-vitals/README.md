@@ -1,10 +1,10 @@
 # Nail Vitals: landing page
 
-Page order follows the team's landing-page kit (Nov 30, 2026): hero with the real Summary screenshot → How it works (3D flythrough, 3 steps) → Built to be trusted (3D phone flip through real screenshots, then sources) → What we've tested → Your data (data-flow diagram) → Good to know → What's next (Genie cards) → team, closing CTA, footer with sources.
+Page order: opening tunnel (real screenshots on the walls; the end of the scroll warps into the site) → then the team's landing-page kit (Nov 30, 2026): hero with the real Summary screenshot → How it works (3D flythrough, 3 steps) → Built to be trusted (3D phone flip through real screenshots, then sources) → What we've tested → Your data (data-flow diagram) → Good to know → What's next (Genie cards) → team → closing CTA over the physics shapes (app colours) → footer with sources. The whole site uses the app's pure-black dark mode.
 
 Copy rules: only numbers from the kit's "Every fact" section; sample readings are labelled "Example"; no download buttons (the app is in private testing). "Watch a real scan" opens a dialog: set `SCAN_VIDEO` in `src/components/ScanVideo.jsx` once the 30–45 s phone recording exists. Screenshots live in `src/assets/screens/` (5 of the kit's 23 are in so far).
 
-The intro, particle finger, carousel, physics field and tunnel were removed per the kit (they're in git history).
+The particle finger and carousel were removed per the kit (they're in git history).
 
 `npx vite build --config vite.single.config.js` produces a single inlined HTML build for sharing.
 

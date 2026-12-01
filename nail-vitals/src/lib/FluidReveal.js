@@ -154,11 +154,11 @@ const DISPLAY_FRAG = /* glsl */ `
     vec3 rimCol = vec3(0.37, 0.95, 0.87);
     col += rimCol * rim * 0.55;
 
-    // Outer ink halo (soft shadow on the paper, sells the depth)
-    float halo = smoothstep(ISO - 0.08, ISO, f) * (1.0 - mask);
+    // Outer glow on the black page: a faint teal bloom just outside the liquid
+    float halo = smoothstep(ISO - 0.1, ISO, f) * (1.0 - mask);
 
-    float alpha = max(mask, halo * 0.06);
-    vec3 outCol = mix(vec3(0.02, 0.06, 0.08), col, mask);
+    float alpha = max(mask, halo * 0.18);
+    vec3 outCol = mix(vec3(0.34, 0.71, 0.78), col, mask);
     gl_FragColor = vec4(outCol * alpha, alpha); // premultiplied
   }
 `;

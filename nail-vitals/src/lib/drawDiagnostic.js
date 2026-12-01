@@ -15,7 +15,7 @@ import {
 } from './fingerGeometry.js';
 
 const C = {
-  bg: '#061015',
+  bg: '#000000',
   line: '94, 242, 222', // rgb for rgba()
   white: '#EAF7F5',
   warn: '#FFB547',
@@ -37,7 +37,7 @@ export function drawDiagnostic(canvas, w, h, dpr) {
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, w, h);
   const vg = ctx.createRadialGradient(w * 0.62, h * 0.55, 0, w * 0.62, h * 0.55, Math.max(w, h) * 0.8);
-  vg.addColorStop(0, 'rgba(20, 60, 64, 0.55)');
+  vg.addColorStop(0, 'rgba(19, 90, 104, 0.45)');
   vg.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, w, h);
@@ -237,8 +237,8 @@ function drawFingerMesh(ctx, P, s, box) {
   // Fade the cut end of the finger into the background
   const fadeW = box.w * 0.4;
   const g = ctx.createLinearGradient(box.x, 0, box.x + fadeW, 0);
-  g.addColorStop(0, 'rgba(6, 16, 21, 1)');
-  g.addColorStop(1, 'rgba(6, 16, 21, 0)');
+  g.addColorStop(0, 'rgba(0, 0, 0, 1)');
+  g.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(box.x - 2, box.y, fadeW, box.h);
 }

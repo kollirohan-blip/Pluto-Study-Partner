@@ -21,7 +21,7 @@ const STEPS = [
       { text: 'Each check shows its number', pos: 'right-[6%] top-[48%] md:right-[27%]' },
       { text: 'Fails → retake, with a reason', pos: 'left-[8%] bottom-[22%] md:left-[29%]' },
     ],
-    theme: { bg: '#0B1013', fg: '#EAF7F5', sub: 'rgba(234,247,245,0.62)', badge: 'rgba(94,242,222,0.12)', badgeFg: '#5EF2DE' },
+    theme: { bg: '#000000', fg: '#F2F7F6', sub: 'rgba(242,247,246,0.62)', badge: 'rgba(86,182,198,0.14)', badgeFg: '#7FD0DC' },
   },
   {
     key: 'uncertainty',
@@ -35,7 +35,7 @@ const STEPS = [
       { text: 'Middle of 3 readings', pos: 'right-[6%] top-[44%] md:right-[28%]' },
       { text: 'Limit 176° marked on the chart', pos: 'right-[8%] bottom-[22%] md:right-[28%]' },
     ],
-    theme: { bg: '#F5F6F6', fg: '#0A0F12', sub: 'rgba(10,15,18,0.62)', badge: '#FFFFFF', badgeFg: '#0A0F12' },
+    theme: { bg: '#071316', fg: '#F2F7F6', sub: 'rgba(242,247,246,0.62)', badge: '#16262A', badgeFg: '#F2F7F6' },
   },
   {
     key: 'result',
@@ -49,7 +49,7 @@ const STEPS = [
       { text: 'Reminder in 2 weeks', pos: 'right-[6%] top-[52%] md:right-[28%]' },
       { text: 'Screening aid, not a diagnosis', pos: 'left-[8%] bottom-[22%] md:left-[28%]' },
     ],
-    theme: { bg: '#E6F1EF', fg: '#0A0F12', sub: 'rgba(10,15,18,0.62)', badge: '#FFFFFF', badgeFg: '#0B7A70' },
+    theme: { bg: '#0A1A12', fg: '#F2F7F6', sub: 'rgba(242,247,246,0.62)', badge: 'rgba(47,191,113,0.16)', badgeFg: '#5FD497' },
   },
 ];
 
@@ -84,7 +84,7 @@ function loadImages(srcs) {
 
 function PhoneStill({ src, alt }) {
   return (
-    <div className="mx-auto w-[min(60vw,250px)] rounded-[40px] bg-[#1b1f22] p-[6px] shadow-2xl">
+    <div className="mx-auto w-[min(60vw,250px)] rounded-[40px] bg-[#2a2f33] p-[6px] shadow-2xl ring-1 ring-white/10">
       <img src={src} alt={alt} className="block w-full rounded-[34px]" />
     </div>
   );
@@ -93,15 +93,15 @@ function PhoneStill({ src, alt }) {
 function Sources() {
   return (
     <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-10">
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">Published limits, linked sources</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#56B6C6]">Published limits, linked sources</p>
       <h3 className="mt-3 max-w-[22ch] text-[clamp(1.6rem,3vw,2.4rem)] font-medium leading-tight tracking-[-0.02em]">
         Every limit in the app links to the study it comes from.
       </h3>
-      <ul className="mt-8 grid gap-px overflow-hidden rounded-[14px] border border-ink/10 bg-ink/10 md:grid-cols-2">
+      <ul className="mt-8 grid gap-px overflow-hidden rounded-[14px] border border-white/10 bg-white/10 md:grid-cols-2">
         {SOURCES.map(([who, what]) => (
-          <li key={who} className="bg-paper p-5">
+          <li key={who} className="bg-[#0B0F11] p-5">
             <p className="text-[15px] font-medium">{who}</p>
-            <p className="mt-1 text-[14px] text-ink/65">{what}</p>
+            <p className="mt-1 text-[14px] text-white/60">{what}</p>
           </li>
         ))}
       </ul>
@@ -171,9 +171,9 @@ export default function ProductFlip({ reduced }) {
 
   if (reduced) {
     return (
-      <section id="trust" aria-labelledby="trust-title" className="bg-paper">
+      <section id="trust" aria-labelledby="trust-title" className="bg-black text-[#F2F7F6]">
         <div className="mx-auto max-w-[1200px] px-5 pt-24 md:px-10">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">Built to be trusted</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#56B6C6]">Built to be trusted</p>
           <h2 id="trust-title" className="mt-3 max-w-[18ch] text-[clamp(2rem,4.4vw,3.5rem)] font-medium leading-[0.95] tracking-tightest">
             It won&apos;t guess, and it shows its uncertainty.
           </h2>
@@ -181,9 +181,9 @@ export default function ProductFlip({ reduced }) {
             {STEPS.map((s) => (
               <div key={s.key}>
                 <PhoneStill src={s.shot} alt={s.alt} />
-                <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">{s.eyebrow}</p>
+                <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-[#56B6C6]">{s.eyebrow}</p>
                 <h3 className="mt-2 text-2xl font-medium tracking-[-0.02em]">{s.title}</h3>
-                <p className="mt-2 text-ink/65">{s.body}</p>
+                <p className="mt-2 text-white/65">{s.body}</p>
               </div>
             ))}
           </div>
@@ -195,7 +195,7 @@ export default function ProductFlip({ reduced }) {
 
   const theme = STEPS[state].theme;
   return (
-    <section id="trust" ref={root} aria-labelledby="trust-title" className="relative bg-paper">
+    <section id="trust" ref={root} aria-labelledby="trust-title" className="relative bg-black text-[#F2F7F6]">
       <div
         ref={pin}
         className="relative h-[100svh] w-full overflow-hidden transition-colors duration-700"

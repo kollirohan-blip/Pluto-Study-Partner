@@ -33,10 +33,10 @@ const CARDS = [
 ];
 
 const TONES = {
-  dark: { bg: '#061015', fg: '#EAF7F5', sub: 'rgba(234,247,245,0.62)', accent: '#5EF2DE', rule: 'rgba(94,242,222,0.2)' },
-  paper: { bg: '#FFFFFF', fg: '#0A0F12', sub: 'rgba(10,15,18,0.6)', accent: '#0B7A70', rule: 'rgba(10,15,18,0.12)' },
-  teal: { bg: '#CDEBE7', fg: '#08302C', sub: 'rgba(8,48,44,0.68)', accent: '#08302C', rule: 'rgba(8,48,44,0.18)' },
-  ink: { bg: '#0A0F12', fg: '#F5F6F6', sub: 'rgba(245,246,246,0.6)', accent: '#FF6B5B', rule: 'rgba(245,246,246,0.16)' },
+  // app dark-mode surfaces: teal for shape, indigo for colour signs, graphite
+  dark: { bg: '#0E1A1D', fg: '#F2F7F6', sub: 'rgba(242,247,246,0.62)', accent: '#56B6C6', rule: 'rgba(86,182,198,0.22)' },
+  teal: { bg: '#141533', fg: '#F2F7F6', sub: 'rgba(242,247,246,0.64)', accent: '#8B8DF7', rule: 'rgba(139,141,247,0.25)' },
+  paper: { bg: '#16191B', fg: '#F2F7F6', sub: 'rgba(242,247,246,0.6)', accent: '#E07A9C', rule: 'rgba(255,255,255,0.12)' },
 };
 
 function Visual({ kind, color }) {
@@ -124,9 +124,9 @@ export default function GenieFeatures({ reduced }) {
   }, [reduced]);
 
   return (
-    <section id="next" ref={root} aria-labelledby="genie-title" className="bg-paper px-5 py-24 md:px-10 md:py-36">
+    <section id="next" ref={root} aria-labelledby="genie-title" className="bg-black px-5 py-24 text-[#F2F7F6] md:px-10 md:py-36">
       <div className="mx-auto max-w-[1200px]">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">What’s next</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#56B6C6]">What’s next</p>
         <h2 id="genie-title" className="mt-3 max-w-[16ch] text-[clamp(2rem,4.6vw,3.75rem)] font-medium leading-[0.95] tracking-tightest">
           More nail signs, one at a time.
         </h2>

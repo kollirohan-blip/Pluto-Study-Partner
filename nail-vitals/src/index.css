@@ -10,8 +10,8 @@
     font-feature-settings: 'ss01', 'cv11';
   }
   ::selection {
-    background: #0a0f12;
-    color: #f5f6f6;
+    background: #56b6c6;
+    color: #000;
   }
 }
 

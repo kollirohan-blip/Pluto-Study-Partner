@@ -36,7 +36,7 @@ const STATIONS = [
 ];
 
 // Distance of each station from the plane's bottom edge (px, plane space)
-const GAP = 900;
+const GAP = 1150;
 const FIRST = 300;
 const dist = (i) => FIRST + i * GAP;
 const LAST = STATIONS.length - 1;
@@ -82,22 +82,22 @@ function Icon({ kind }) {
 function StationCard({ s, flat }) {
   return (
     <article
-      className={`w-[min(80vw,360px)] rounded-[14px] border border-ink/15 bg-white/95 p-5 shadow-[0_30px_60px_-30px_rgba(10,15,18,0.35)] ${
+      className={`w-[min(88vw,520px)] rounded-[20px] border border-white/12 bg-[#111517]/95 p-6 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.9)] md:p-8 ${
         flat ? '' : 'backdrop-blur'
       }`}
     >
-      <div className="flex items-start justify-between text-ink">
-        <span className="font-mono text-[11px] tracking-[0.14em] text-ink/50">STATION {s.n}</span>
+      <div className="flex items-start justify-between text-[#56B6C6]">
+        <span className="font-mono text-[12px] tracking-[0.14em] text-white/55">STEP {s.n}</span>
         <Icon kind={s.icon} />
       </div>
       {s.shot && (
-        <div className="mt-4 h-[150px] overflow-hidden rounded-[10px] border border-ink/10 md:h-[180px]">
-          <img src={s.shot} alt={s.alt} className="w-full" loading="lazy" />
+        <div className="mt-5 h-[220px] overflow-hidden rounded-[14px] border border-white/10 md:h-[250px]">
+          <img src={s.shot} alt={s.alt} className="w-full" />
         </div>
       )}
-      <h3 className="mt-4 text-[22px] font-medium leading-tight tracking-[-0.02em] text-ink">{s.title}</h3>
-      <p className="mt-2 text-[14px] leading-relaxed text-ink/65">{s.body}</p>
-      <p className="mt-4 border-t border-ink/10 pt-3 font-mono text-[10.5px] tracking-[0.12em] text-[#0B7A70]">{s.meta}</p>
+      <h3 className="mt-5 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium leading-tight tracking-[-0.02em] text-[#F2F7F6]">{s.title}</h3>
+      <p className="mt-3 text-[16px] leading-relaxed text-white/70 md:text-[17px]">{s.body}</p>
+      <p className="mt-5 border-t border-white/10 pt-4 font-mono text-[12px] tracking-[0.12em] text-[#56B6C6]">{s.meta}</p>
     </article>
   );
 }
@@ -138,7 +138,7 @@ export default function Flythrough({ reduced }) {
         }
       };
       apply();
-      const endTy = dist(LAST) - 0.42 * window.innerHeight;
+      const endTy = dist(LAST) - 0.16 * window.innerHeight;
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         onUpdate: apply,
@@ -160,7 +160,7 @@ export default function Flythrough({ reduced }) {
 
   if (reduced) {
     return (
-      <section id="method" aria-labelledby="method-title" className="bg-paper px-5 py-24 md:px-10">
+      <section id="method" aria-labelledby="method-title" className="bg-black px-5 py-24 text-[#F2F7F6] md:px-10">
         <div className="mx-auto max-w-[1440px]">
           <h2 id="method-title" className="text-[clamp(2rem,4.5vw,3.5rem)] font-medium tracking-tightest">How it works</h2>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -172,7 +172,7 @@ export default function Flythrough({ reduced }) {
   }
 
   return (
-    <section id="method" ref={root} aria-labelledby="method-title" className="relative bg-paper">
+    <section id="method" ref={root} aria-labelledby="method-title" className="relative bg-black text-[#F2F7F6]">
       <div
         ref={pin}
         className="relative h-[100svh] w-full overflow-hidden"
@@ -181,7 +181,7 @@ export default function Flythrough({ reduced }) {
         {/* Overlay: title + station index */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto flex max-w-[1440px] items-start justify-between px-5 pt-24 md:px-10">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">How it works</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#56B6C6]">How it works</p>
             <h2 id="method-title" className="mt-3 max-w-[14ch] text-[clamp(1.9rem,4vw,3.25rem)] font-medium leading-[0.95] tracking-tightest">
               Three photos, about a minute.
             </h2>
@@ -190,10 +190,10 @@ export default function Flythrough({ reduced }) {
             {STATIONS.map((s, i) => (
               <li
                 key={s.n}
-                className={`flex items-center gap-3 transition-colors duration-300 ${i === active ? 'text-ink' : 'text-ink/35'}`}
+                className={`flex items-center gap-3 transition-colors duration-300 ${i === active ? 'text-white' : 'text-white/35'}`}
                 aria-current={i === active ? 'step' : undefined}
               >
-                <span className={`h-px transition-all duration-300 ${i === active ? 'w-8 bg-ink' : 'w-4 bg-ink/35'}`} />
+                <span className={`h-px transition-all duration-300 ${i === active ? 'w-8 bg-white' : 'w-4 bg-white/35'}`} />
                 {s.n} {s.title}
               </li>
             ))}
@@ -203,7 +203,7 @@ export default function Flythrough({ reduced }) {
         {/* Horizon haze (kept off the plane: masks would flatten its 3D children) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[46%] bg-gradient-to-b from-paper via-paper/90 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[30%] bg-gradient-to-b from-black via-black/90 to-transparent"
         />
 
         {/* The plane */}
@@ -217,21 +217,21 @@ export default function Flythrough({ reduced }) {
             transformStyle: 'preserve-3d',
             transform: 'translateX(-50%)',
             willChange: 'transform',
-            backgroundColor: 'rgba(245,246,246,0.6)',
+            backgroundColor: 'rgba(8,14,16,0.9)',
             backgroundImage:
-              'linear-gradient(to right, rgba(22,70,110,0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(22,70,110,0.10) 1px, transparent 1px), linear-gradient(to right, rgba(22,70,110,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(22,70,110,0.05) 1px, transparent 1px)',
+              'linear-gradient(to right, rgba(86,182,198,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(86,182,198,0.14) 1px, transparent 1px), linear-gradient(to right, rgba(86,182,198,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(86,182,198,0.06) 1px, transparent 1px)',
             backgroundSize: '120px 120px, 120px 120px, 24px 24px, 24px 24px',
-            borderLeft: '1px solid rgba(22,70,110,0.25)',
-            borderRight: '1px solid rgba(22,70,110,0.25)',
+            borderLeft: '1px solid rgba(86,182,198,0.35)',
+            borderRight: '1px solid rgba(86,182,198,0.35)',
           }}
         >
           {/* runway centre line + distance marks */}
-          <div className="absolute inset-y-0 left-1/2 w-px bg-[rgba(22,70,110,0.25)]" aria-hidden="true" />
+          <div className="absolute inset-y-0 left-1/2 w-px bg-[rgba(86,182,198,0.35)]" aria-hidden="true" />
           {Array.from({ length: Math.floor(PLANE_H / 300) }).map((_, i) => (
             <span
               key={i}
               aria-hidden="true"
-              className="absolute left-[calc(50%+10px)] font-mono text-[10px] tracking-[0.12em] text-[rgba(22,70,110,0.55)]"
+              className="absolute left-[calc(50%+10px)] font-mono text-[10px] tracking-[0.12em] text-[rgba(86,182,198,0.6)]"
               style={{ bottom: i * 300 }}
             >
               {String(i * 300).padStart(4, '0')} MM
@@ -241,13 +241,13 @@ export default function Flythrough({ reduced }) {
           {STATIONS.map((s, i) => (
             <div
               key={s.n}
-              className={`absolute ${i % 2 ? 'md:left-[56%]' : 'md:left-[8%]'} left-1/2 -translate-x-1/2 md:translate-x-0`}
+              className={`absolute ${i % 2 ? 'md:left-[50%]' : 'md:left-[3%]'} left-1/2 -translate-x-1/2 md:translate-x-0`}
               style={{ bottom: dist(i), transformStyle: 'preserve-3d' }}
             >
               {/* contact shadow on the plane */}
               <div
                 aria-hidden="true"
-                className="absolute -bottom-3 left-[8%] h-6 w-[84%] rounded-[50%] bg-ink/20 blur-md"
+                className="absolute -bottom-3 left-[8%] h-6 w-[84%] rounded-[50%] bg-[#56B6C6]/20 blur-lg"
               />
               <div
                 style={{

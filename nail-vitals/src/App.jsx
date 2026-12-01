@@ -3,6 +3,8 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Nav from './components/Nav.jsx';
+import Tunnel from './components/tunnel/Tunnel.jsx';
+import MomentumField from './components/physics/MomentumField.jsx';
 import ScanVideo from './components/ScanVideo.jsx';
 import Hero from './components/hero/Hero.jsx';
 import Flythrough from './components/flythrough/Flythrough.jsx';
@@ -58,13 +60,14 @@ export default function App() {
     return () => clearTimeout(t);
   }, [reduced]);
 
-  // Page order follows the team's kit: hero, how it works, trust, evidence,
-  // your data, limitations, what's next, team + close.
+  // Tunnel intro, then the kit's order: hero, how it works, trust, evidence,
+  // your data, limitations, what's next, team, shapes + closing CTA.
   return (
     <>
       <Nav />
       <ScanVideo />
       <main id="top">
+        <Tunnel reduced={reduced} />
         <Hero reduced={reduced} coarse={coarse} />
         <Flythrough reduced={reduced} />
         <ProductFlip reduced={reduced} />
@@ -73,7 +76,9 @@ export default function App() {
         <Limitations />
         <GenieFeatures reduced={reduced} />
       </main>
-      <Close />
+      <Close>
+        <MomentumField reduced={reduced} />
+      </Close>
     </>
   );
 }

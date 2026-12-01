@@ -78,7 +78,7 @@ export default function BlueprintHUD() {
       aria-labelledby="hud-title"
       className="relative overflow-hidden px-5 py-24 text-[#D9E6E4] md:px-10 md:py-32"
       style={{
-        backgroundColor: '#0B0E10',
+        backgroundColor: '#000000',
         backgroundImage:
           'linear-gradient(to right, rgba(94,242,222,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(94,242,222,0.06) 1px, transparent 1px), linear-gradient(to right, rgba(94,242,222,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(94,242,222,0.025) 1px, transparent 1px)',
         backgroundSize: '96px 96px, 96px 96px, 16px 16px, 16px 16px',
@@ -94,7 +94,7 @@ export default function BlueprintHUD() {
           </div>
           <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-[10px] border border-[#5EF2DE]/20 bg-[#5EF2DE]/20 font-mono">
             {BADGES.map((b) => (
-              <div key={b.k} className="bg-[#0B0E10] px-4 py-3 md:px-6">
+              <div key={b.k} className="bg-black px-4 py-3 md:px-6">
                 <dd className="text-[15px] font-medium text-[#F2F7F6] md:text-[18px]">{b.v}</dd>
                 <dt className="mt-1 text-[9.5px] uppercase tracking-[0.12em] text-[#D9E6E4]/55">{b.k}</dt>
               </div>
