@@ -1,8 +1,10 @@
 # Nail Vitals: landing page
 
-Page order: clip-path intro → fluid-reveal hero → 3D flythrough (How it works) → 3D product flip → particle fingertip → Genie feature cards → cylinder carousel → blueprint HUD → momentum field → hyperspace tunnel → CTA.
+Page order follows the team's landing-page kit (Nov 30, 2026): hero with the real Summary screenshot → How it works (3D flythrough, 3 steps) → Built to be trusted (3D phone flip through real screenshots, then sources) → What we've tested → Your data (data-flow diagram) → Good to know → What's next (Genie cards) → team, closing CTA, footer with sources.
 
-WebGL sections (`phoneScene`, `particleScene`, `physicsScene`, `tunnelScene`, `FluidReveal`) share one lazy-loaded Three.js chunk, create their renderer only near the viewport (`useNearViewport`) and dispose it when scrolled away, so only one or two GL contexts are alive at a time. Flythrough, Genie, carousel, intro and HUD are CSS 3D / SVG / 2D canvas. Every section has a reduced-motion path; touch devices get lighter particle and body counts.
+Copy rules: only numbers from the kit's "Every fact" section; sample readings are labelled "Example"; no download buttons (the app is in private testing). "Watch a real scan" opens a dialog: set `SCAN_VIDEO` in `src/components/ScanVideo.jsx` once the 30–45 s phone recording exists. Screenshots live in `src/assets/screens/` (5 of the kit's 23 are in so far).
+
+The intro, particle finger, carousel, physics field and tunnel were removed per the kit (they're in git history).
 
 `npx vite build --config vite.single.config.js` produces a single inlined HTML build for sharing.
 

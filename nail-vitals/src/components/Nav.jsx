@@ -1,15 +1,12 @@
+import { openScan } from './ScanVideo.jsx';
+
 /**
  * Site-wide nav. White + mix-blend-difference so it reads on paper and on the
- * dark sections alike. Faded in by the intro timeline (starts visible if motion
- * is reduced).
+ * dark sections alike.
  */
-export default function Nav({ reduced }) {
+export default function Nav() {
   return (
-    <header
-      id="site-nav"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 text-white mix-blend-difference"
-      style={{ opacity: reduced ? 1 : 0 }}
-    >
+    <header id="site-nav" className="pointer-events-none fixed inset-x-0 top-0 z-50 text-white mix-blend-difference">
       <div
         className="pointer-events-auto mx-auto flex w-full max-w-[1440px] items-center justify-between pb-3 pt-5 md:pt-6"
         style={{
@@ -25,17 +22,19 @@ export default function Nav({ reduced }) {
           </svg>
           <span className="text-[15px] font-semibold tracking-[-0.01em]">Nail Vitals</span>
         </a>
-        <nav aria-label="Primary" className="hidden items-center gap-8 font-mono text-[11px] uppercase tracking-[0.14em] text-white/60 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-7 font-mono text-[11px] uppercase tracking-[0.14em] text-white/60 md:flex">
           <a href="#method" className="transition-colors hover:text-white">How it works</a>
-          <a href="#app" className="transition-colors hover:text-white">The app</a>
-          <a href="#under-the-hood" className="transition-colors hover:text-white">Under the hood</a>
+          <a href="#trust" className="transition-colors hover:text-white">Trust</a>
+          <a href="#privacy" className="transition-colors hover:text-white">Privacy</a>
+          <a href="#next" className="transition-colors hover:text-white">What’s next</a>
         </nav>
-        <a
-          href="#get"
+        <button
+          type="button"
+          onClick={openScan}
           className="rounded-full border border-white/80 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:bg-white hover:text-black"
         >
-          Get the app
-        </a>
+          Watch a real scan
+        </button>
       </div>
     </header>
   );

@@ -68,12 +68,20 @@ export const DETAILS = [
   'M553 409 q-3 9 -12 12',
 ];
 
-// Display values for the callouts (illustrative within-range reading)
+// Example reading shown on the page (from the app's sample-history screenshots).
+// Always labelled "Example" where it appears.
 export const READING = {
-  lovibond: 162.4,
-  dpd: 13.6,
-  ipd: 15.5,
-  ratio: 0.88,
+  nailAngle: 166.8, // profile (Lovibond) angle, ±3° day-to-day
+  fingertipAngle: 178.2, // hyponychial angle
+  ratio: 0.82, // phalangeal depth ratio DPD/IPD
+};
+
+// Published limits (Myers & Farquhar, JAMA 2001) and healthy references
+export const LIMITS = {
+  nailAngle: 176,
+  fingertipAngle: 192,
+  ratio: 1.0,
+  typicalNail: 168, // Bentley 1976 (168.3 ± 3.6)
 };
 
 export function pathToSvg(p) {
@@ -128,11 +136,20 @@ export const MOBILE_FIG_GAP = 24;
 // Lower part of the figure box is empty below the ROI; let it hang past the hero edge
 export const MOBILE_FIG_VISIBLE = 0.88;
 
+/** Real app screenshot beside the finger on wide layouts (CSS px, hero space). */
+export function phoneBox(w, h) {
+  const pw = Math.round(Math.min(w * 0.2, 290, h * 0.33));
+  const ph = Math.round(pw * (2000 / 920));
+  return { x: w - pw - Math.min(w * 0.06, 90), y: Math.max(96, h * 0.53 - ph / 2), w: pw, h: ph };
+}
+
 export function figureBox(w, h) {
   if (w >= 1024) {
-    const bw = Math.min(w * 0.54, h * 1.25, 980);
+    // finger points into the phone: its tip ends just left of the screenshot
+    const ph = phoneBox(w, h);
+    const bw = Math.min(w * 0.46, 760);
     const bh = bw * (FIG_H / FIG_W);
-    return { x: w - bw - w * 0.025, y: h * 0.58 - bh / 2, w: bw, h: bh };
+    return { x: ph.x - bw + bw * 0.02, y: h * 0.67 - bh / 2, w: bw, h: bh };
   }
   const bw = Math.min(w * 1.05, 620);
   const bh = bw * (FIG_H / FIG_W);

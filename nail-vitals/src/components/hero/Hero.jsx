@@ -2,17 +2,19 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import DiagnosticReveal from './DiagnosticReveal.jsx';
-import { FINGER_OUTLINE_D, DETAILS, figureBox, pathToSvg, NAIL_BED, MOBILE_FIG_GAP, MOBILE_FIG_VISIBLE } from '../../lib/fingerGeometry.js';
+import summaryShot from '../../assets/screens/01-summary.webp';
+import { openScan } from '../ScanVideo.jsx';
+import { FINGER_OUTLINE_D, DETAILS, figureBox, phoneBox, pathToSvg, NAIL_BED, MOBILE_FIG_GAP, MOBILE_FIG_VISIBLE } from '../../lib/fingerGeometry.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const HEADLINE = ['The fingertip,', 'measured to', 'the degree.'];
+const HEADLINE = ['The fingertip,', 'measured.'];
 
 const METRICS = [
-  { value: '≈160°', label: 'Typical Lovibond angle' },
-  { value: '≥180°', label: 'Suggests clubbing' },
-  { value: '>1.0', label: 'DP/IP depth ratio flag' },
-  { value: 'On-device', label: 'Apple Vision analysis' },
+  { value: '176°', label: 'Nail-angle limit · JAMA 2001' },
+  { value: '192°', label: 'Fingertip-angle limit' },
+  { value: '1.0', label: 'Thickness-ratio limit' },
+  { value: '≈168°', label: 'Typical nail angle · Bentley 1976' },
 ];
 
 export default function Hero({ reduced, coarse }) {
@@ -25,6 +27,7 @@ export default function Hero({ reduced, coarse }) {
     figureBox(window.innerWidth, Math.max(window.innerHeight, 680)),
   );
   const [stacked, setStacked] = useState(() => window.innerWidth < 1024);
+  const [phone, setPhone] = useState(null);
 
   // Keep the light-layer outline registered to the diagnostic layer
   useLayoutEffect(() => {
@@ -33,6 +36,7 @@ export default function Hero({ reduced, coarse }) {
       const r = hero.getBoundingClientRect();
       setBox(figureBox(r.width, r.height));
       setStacked(r.width < 1024);
+      setPhone(r.width >= 1024 ? phoneBox(r.width, r.height) : null);
     };
     update();
     const ro = new ResizeObserver(update);
@@ -164,44 +168,46 @@ export default function Hero({ reduced, coarse }) {
 
         {/* Body */}
         <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pb-6 pt-24 md:px-10 md:pt-[14vh]">
-          <p data-fade className="mb-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/65">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
-            Digital clubbing screening · iOS
-          </p>
+          <div data-fade className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/65">
+            <span className="flex items-center gap-3">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
+              Finger clubbing screening · iPhone
+            </span>
+            <span className="rounded-full border border-white/40 px-3 py-1 tracking-[0.12em]">In private testing on iPhone</span>
+          </div>
 
-          <h2
+          <h1
             id="hero-title"
-            className="max-w-[13ch] text-[clamp(2.75rem,6.8vw,6.5rem)] font-medium leading-[0.92] tracking-tightest"
+            className="max-w-[11ch] text-[clamp(2.75rem,6.6vw,6.25rem)] font-medium leading-[0.92] tracking-tightest"
           >
             {HEADLINE.map((l) => (
               <span key={l} className="line-mask">
                 <span data-line className="block">{l}</span>
               </span>
             ))}
-          </h2>
+          </h1>
 
           <div data-rule className="mt-8 h-px w-full max-w-[520px] bg-white/40" aria-hidden="true" />
 
-          <p data-fade className="mt-6 max-w-[46ch] text-[15px] leading-relaxed text-white/70 md:text-[17px]">
-            Take a side-view photo of your finger. Apple&apos;s Vision framework analyzes it on your
-            iPhone and measures two clinical markers of digital clubbing, the{' '}
-            <span className="text-white">Lovibond angle</span> and the{' '}
-            <span className="text-white">DP/IP depth ratio</span>. Scheduled checkups track how they
-            change over time.
+          <p data-fade className="mt-6 max-w-[48ch] text-[15px] leading-relaxed text-white/70 md:text-[17px]">
+            Three side photos of your index finger. Nail Vitals measures the three signs doctors use
+            to check for clubbing, the <span className="text-white">nail angle</span>, the{' '}
+            <span className="text-white">fingertip angle</span> and the{' '}
+            <span className="text-white">thickness ratio</span>, and compares each with its published
+            limit. Do it every few weeks and watch your own trend.
           </p>
 
           <div data-fade className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              id="get"
-              href="#get"
+            <button
+              type="button"
+              onClick={openScan}
               className="group inline-flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-[15px] font-medium text-black transition-transform active:scale-[0.98]"
             >
-              <svg width="14" height="17" viewBox="0 0 14 17" aria-hidden="true" fill="currentColor">
-                <rect x="1" y="0.5" width="12" height="16" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                <rect x="5" y="13" width="4" height="1.2" rx="0.6" />
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor">
+                <path d="M3 1.5v11l9-5.5z" />
               </svg>
-              Download for iPhone
-            </a>
+              Watch a real scan
+            </button>
             <a
               href="#method"
               className="inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-[15px] text-white/80 underline-offset-4 transition-colors hover:text-white hover:underline"
@@ -212,7 +218,7 @@ export default function Hero({ reduced, coarse }) {
           </div>
 
           <p data-fade className="mt-5 max-w-[52ch] font-mono text-[10.5px] uppercase leading-relaxed tracking-[0.1em] text-white/50">
-            Screening aid, not a diagnosis. Share results with your clinician.
+            A screening aid, not a diagnosis. Share any result with your doctor.
           </p>
 
           {/* Bottom rail */}
@@ -250,9 +256,25 @@ export default function Hero({ reduced, coarse }) {
         </div>
       </div>
 
+      {/* Real app screenshot (outside the blend layer so it keeps its true colours) */}
+      {phone && (
+        <figure
+          data-fade
+          className="absolute z-20 m-0"
+          style={{ left: phone.x, top: phone.y, width: phone.w }}
+        >
+          <div className="rounded-[44px] bg-[#1b1f22] p-[7px] shadow-[0_40px_80px_-30px_rgba(10,15,18,0.45)]">
+            <img src={summaryShot} alt="Nail Vitals Summary screen: nail angle 166.8°, Typical, below the 176° limit" className="block w-full rounded-[38px]" />
+          </div>
+          <figcaption className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-ink/50">
+            Real app · sample history
+          </figcaption>
+        </figure>
+      )}
+
       <p className="sr-only">
-        Decorative illustration: a side-view fingertip with a measured Lovibond angle of 162.4
-        degrees against the 180 degree clubbing threshold, and a DP/IP depth ratio of 0.88.
+        Illustration: a side-view fingertip with an example nail angle of 166.8 degrees against the
+        176 degree limit, and a thickness ratio of 0.82 against the limit of 1.0.
       </p>
     </section>
   );

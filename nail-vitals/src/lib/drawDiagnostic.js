@@ -1,4 +1,5 @@
 import {
+  LIMITS,
   DORSAL,
   NAIL_BED,
   NAIL_TOP,
@@ -245,14 +246,14 @@ function drawFingerMesh(ctx, P, s, box) {
 function drawLovibond(ctx, P, s) {
   const [vx, vy] = P(...LM.nailFold);
   const L = 230 * s;
-  // Lovibond angle is measured through the dorsal side: proximal nail fold skin
-  // vs nail plate. Normal ~160 deg (slight valley), clubbing >= 180 deg.
+  // Nail (profile / Lovibond) angle, measured through the dorsal side.
+  // Limit 176 deg (JAMA 2001); no dip at all reads as 180 deg or more.
   const deg = Math.PI / 180;
   const aProx = Math.atan2(3, -80); // along the proximal fold skin, nearly level
-  const aNail = aProx + READING.lovibond * deg; // clockwise on screen, through the top
-  const aFlat = aProx + Math.PI; // 180 deg continuation
+  const aNail = aProx + READING.nailAngle * deg; // clockwise on screen, through the top
+  const aFlat = aProx + LIMITS.nailAngle * deg; // published limit
 
-  // 180 deg threshold ghost
+  // 176 deg limit ghost
   ctx.setLineDash([5, 5]);
   ctx.strokeStyle = C.warn;
   ctx.globalAlpha = 0.9;
@@ -279,7 +280,7 @@ function drawLovibond(ctx, P, s) {
   // Arc ticks
   ctx.lineWidth = 1;
   for (let i = 0; i <= 16; i++) {
-    const a = aProx + READING.lovibond * deg * (i / 16);
+    const a = aProx + READING.nailAngle * deg * (i / 16);
     const r0 = 62 * s;
     const r1 = r0 + (i % 4 === 0 ? 7 : 4);
     line(ctx, vx + Math.cos(a) * r0, vy + Math.sin(a) * r0, vx + Math.cos(a) * r1, vy + Math.sin(a) * r1);
@@ -293,14 +294,14 @@ function drawLovibond(ctx, P, s) {
 
   // Callouts
   const fs = Math.max(10, Math.round(13 * Math.min(1.2, s * 1.4)));
-  tag(ctx, vx - 78 * s, vy - 128 * s, [`∠ ${READING.lovibond.toFixed(1)}°`, 'LOVIBOND · NORMAL ≈160°'], C.line, fs, 'right');
-  tag(ctx, vx + 70 * s, vy - 168 * s, ['180°', 'CLUBBING THRESHOLD'], '255, 181, 71', fs, 'left');
+  tag(ctx, vx - 78 * s, vy - 128 * s, [`∠ ${READING.nailAngle.toFixed(1)}° ± 3°`, 'NAIL ANGLE · EXAMPLE'], C.line, fs, 'right');
+  tag(ctx, vx + 70 * s, vy - 168 * s, [`${LIMITS.nailAngle}°`, 'LIMIT · JAMA 2001'], '255, 181, 71', fs, 'left');
 }
 
 function drawCalipers(ctx, P, s) {
   const items = [
-    { top: LM.dipDorsal, bot: LM.dipVentral, label: 'IPD', val: READING.ipd },
-    { top: LM.nailFold, bot: LM.dpVentral, label: 'DPD', val: READING.dpd },
+    { top: LM.dipDorsal, bot: LM.dipVentral, label: 'IPD', sub: 'JOINT DEPTH' },
+    { top: LM.nailFold, bot: LM.dpVentral, label: 'DPD', sub: 'NAIL-FOLD DEPTH' },
   ];
   ctx.lineWidth = 1;
   for (const it of items) {
@@ -323,13 +324,13 @@ function drawCalipers(ctx, P, s) {
     const my = (y0 + y1) / 2;
     ctx.fillText(it.label, x + 8, my - fs * 0.6);
     ctx.fillStyle = C.dim;
-    ctx.fillText(`${it.val.toFixed(1)} mm`, x + 8, my + fs * 0.6);
+    ctx.fillText(it.sub, x + 8, my + fs * 0.6);
   }
   // Ratio chip under the calipers
   const [x0] = P(...LM.dipVentral);
   const [x1, yb] = P(...LM.dpVentral);
   const fs = Math.max(10, Math.round(12 * Math.min(1.2, s * 1.4)));
-  tag(ctx, (x0 + x1) / 2 - 40 * s, yb + 70 * s, [`DP/IP ${READING.ratio.toFixed(2)}`, 'THRESHOLD > 1.00'], C.line, fs, 'left');
+  tag(ctx, (x0 + x1) / 2 - 40 * s, yb + 70 * s, [`RATIO ${READING.ratio.toFixed(2)}`, `THICKNESS · LIMIT ${LIMITS.ratio.toFixed(1)}`], C.line, fs, 'left');
 }
 
 function drawLandmarks(ctx, P) {
@@ -372,18 +373,18 @@ function drawRoi(ctx, P, box) {
   ctx.fillStyle = `rgba(${C.line}, 0.85)`;
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
-  ctx.fillText('ROI 01 · DISTAL PHALANX · CONF 0.97', x0, y1 + 6);
+  ctx.fillText('INDEX FINGER · SIDE VIEW', x0, y1 + 6);
   ctx.textAlign = 'right';
-  ctx.fillText(`${Math.round(box.w)}×${Math.round(box.h)} PX`, x1, y1 + 6);
+  ctx.fillText('EXAMPLE READING', x1, y1 + 6);
 }
 
 function drawReadout(ctx, w, h, box) {
   const lines = [
-    ['MODE', 'SIDE-VIEW · LATERAL'],
-    ['ENGINE', 'VISION · ON-DEVICE'],
-    ['LOVIBOND', `${READING.lovibond.toFixed(1)}°`],
-    ['DP/IP', READING.ratio.toFixed(2)],
-    ['STATUS', 'WITHIN RANGE'],
+    ['NAIL', `${READING.nailAngle.toFixed(1)}° · LIMIT ${LIMITS.nailAngle}°`],
+    ['TIP', `${READING.fingertipAngle.toFixed(1)}° · LIMIT ${LIMITS.fingertipAngle}°`],
+    ['RATIO', `${READING.ratio.toFixed(2)} · LIMIT ${LIMITS.ratio.toFixed(1)}`],
+    ['CHECKS', '6 OF 6 PASSED'],
+    ['RESULT', 'TYPICAL · EXAMPLE'],
   ];
   const x = w >= 1024 ? box.x + box.w * 0.36 : 16;
   const y = w >= 1024 ? Math.min(h - 120, box.y + box.h + 18) : box.y - 104;
@@ -393,7 +394,7 @@ function drawReadout(ctx, w, h, box) {
   lines.forEach(([k, v], i) => {
     ctx.fillStyle = C.dim;
     ctx.fillText(k.padEnd(9, ' '), x, y + i * 15);
-    ctx.fillStyle = k === 'STATUS' ? C.white : `rgba(${C.line}, 0.9)`;
+    ctx.fillStyle = k === 'RESULT' ? C.white : `rgba(${C.line}, 0.9)`;
     ctx.fillText(v, x + 70, y + i * 15);
   });
 }

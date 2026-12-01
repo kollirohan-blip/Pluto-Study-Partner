@@ -4,40 +4,31 @@ import { scrollVelocity } from '../../lib/scroll.js';
 
 const CARDS = [
   {
-    key: 'privacy',
-    label: 'Privacy',
-    title: 'On-device privacy',
-    body: 'Photos are analyzed by Apple Vision on your iPhone and stored there. Nothing is uploaded to measure you.',
-    stat: '0',
-    statLabel: 'photos uploaded',
+    key: 'beta',
+    label: 'Beta · try it today',
+    title: 'Two more signs you can try now',
+    body: 'Terry’s / half-and-half nails from a photo taken from above, and the Schamroth window with two fingers back to back. Beta tests don’t affect your result.',
+    stat: '2',
+    statLabel: 'beta tests',
     tone: 'dark',
   },
   {
-    key: 'lovibond',
-    label: 'Lovibond angle',
-    title: 'Lovibond angle precision',
-    body: 'The angle between the proximal nail fold and the nail plate, reported to a tenth of a degree and compared with the 180° threshold.',
-    stat: '162.4°',
-    statLabel: 'example reading',
-    tone: 'paper',
-  },
-  {
-    key: 'ratio',
-    label: 'DP/IP ratio',
-    title: 'DP/IP depth ratio',
-    body: 'Finger depth at the nail fold divided by depth at the last joint. A ratio above 1.0 is the clubbing flag.',
-    stat: '0.88',
-    statLabel: 'flag above 1.00',
+    key: 'testing',
+    label: 'In testing',
+    title: 'Four more nail signs',
+    body: 'Spoon nails, pallor, cyanosis and capillary refill. Each is shown only after it passes a written accuracy test.',
+    stat: '4',
+    statLabel: 'signs in testing',
     tone: 'teal',
   },
   {
-    key: 'notify',
-    label: 'Reminders',
-    title: 'Checkup notifications',
-    body: 'Choose how often to re-check. Local notifications bring you back on schedule, with no account needed.',
-    stat: '14 d',
-    statLabel: 'default interval',
-    tone: 'ink',
+    key: 'coming',
+    label: 'Coming',
+    title: 'For your doctor, and for the evidence',
+    body: 'A doctor-ready PDF summary, a drawing of the measured lines on your own photo, and testing with people who have clubbing.',
+    stat: 'Next',
+    statLabel: 'on the roadmap',
+    tone: 'paper',
   },
 ];
 
@@ -52,47 +43,33 @@ function Visual({ kind, color }) {
   const p = { fill: 'none', stroke: color, strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' };
   return (
     <svg viewBox="0 0 200 120" className="h-full w-full" aria-hidden="true">
-      {kind === 'privacy' && (
+      {kind === 'beta' && (
         <>
-          <rect x="70" y="20" width="60" height="96" rx="12" {...p} />
-          <rect x="88" y="52" width="24" height="20" rx="3" {...p} />
-          <path d="M92 52 V45 A8 8 0 0 1 108 45 V52" {...p} />
-          <path d="M20 60 H60 M140 60 H180" {...p} strokeDasharray="3 4" opacity="0.5" />
-          <path d="M170 52 L182 68 M182 52 L170 68" {...p} />
+          {/* nail from above, half-and-half split */}
+          <path d="M70 108 V40 C70 18 130 18 130 40 V108" {...p} />
+          <path d="M74 70 H126" {...p} strokeDasharray="4 4" />
+          <rect x="74" y="70" width="52" height="36" fill={color} opacity="0.18" />
+          {/* Schamroth window: two nails back to back */}
+          <path d="M150 30 C170 40 170 80 150 90 M190 30 C170 40 170 80 190 90" {...p} opacity="0.7" />
         </>
       )}
-      {kind === 'lovibond' && (
+      {kind === 'testing' && (
         <>
-          <path d="M10 80 H100 L190 52" {...p} />
-          <path d="M100 80 H195" {...p} strokeDasharray="4 4" opacity="0.5" />
-          <path d="M60 80 A40 40 0 0 1 138.2 68.2" {...p} strokeWidth="2.5" />
-          <circle cx="100" cy="80" r="3" fill={color} />
+          {['Spoon nails', 'Pallor', 'Cyanosis', 'Capillary refill'].map((t, i) => (
+            <g key={t}>
+              <circle cx="30" cy={20 + i * 26} r="6" {...p} />
+              <path d={`M48 ${20 + i * 26} H${120 + i * 12}`} {...p} opacity="0.5" />
+              <path d={`M48 ${20 + i * 26} H${70 + i * 18}`} {...p} strokeWidth="3" />
+            </g>
+          ))}
         </>
       )}
-      {kind === 'ratio' && (
+      {kind === 'coming' && (
         <>
-          <path d="M10 40 C60 34 100 30 130 32 C160 34 185 46 186 62 C186 80 160 86 130 84 C100 82 60 88 10 88" {...p} />
-          <path d="M70 31 V86 M130 32 V84" {...p} strokeDasharray="3 3" />
-          <path d="M64 31 H76 M64 86 H76 M124 32 H136 M124 84 H136" {...p} />
-        </>
-      )}
-      {kind === 'notify' && (
-        <>
-          {Array.from({ length: 4 }).map((_, r) =>
-            Array.from({ length: 7 }).map((__, c) => (
-              <rect
-                key={`${r}-${c}`}
-                x={18 + c * 24}
-                y={14 + r * 24}
-                width="18"
-                height="18"
-                rx="4"
-                {...p}
-                fill={(r * 7 + c) % 14 === 3 ? color : 'none'}
-                opacity={(r * 7 + c) % 14 === 3 ? 1 : 0.45}
-              />
-            )),
-          )}
+          <path d="M60 10 H120 L140 30 V110 H60 Z" {...p} />
+          <path d="M120 10 V30 H140" {...p} />
+          <path d="M72 50 H128 M72 64 H128 M72 78 H110" {...p} opacity="0.6" />
+          <path d="M72 96 L90 90 L104 94 L126 84" {...p} strokeWidth="2" />
         </>
       )}
     </svg>
@@ -147,11 +124,11 @@ export default function GenieFeatures({ reduced }) {
   }, [reduced]);
 
   return (
-    <section ref={root} aria-labelledby="genie-title" className="bg-paper px-5 py-24 md:px-10 md:py-36">
+    <section id="next" ref={root} aria-labelledby="genie-title" className="bg-paper px-5 py-24 md:px-10 md:py-36">
       <div className="mx-auto max-w-[1200px]">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">Core features</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">What’s next</p>
         <h2 id="genie-title" className="mt-3 max-w-[16ch] text-[clamp(2rem,4.6vw,3.75rem)] font-medium leading-[0.95] tracking-tightest">
-          Four things it does, and does carefully.
+          More nail signs, one at a time.
         </h2>
 
         <div className="mt-14 flex flex-col gap-8 md:gap-12">

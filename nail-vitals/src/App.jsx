@@ -3,16 +3,15 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Nav from './components/Nav.jsx';
-import ClipIntro from './components/intro/ClipIntro.jsx';
+import ScanVideo from './components/ScanVideo.jsx';
 import Hero from './components/hero/Hero.jsx';
 import Flythrough from './components/flythrough/Flythrough.jsx';
 import ProductFlip from './components/flip/ProductFlip.jsx';
-import ParticleFinger from './components/particles/ParticleFinger.jsx';
-import GenieFeatures from './components/genie/GenieFeatures.jsx';
-import CylinderCarousel from './components/carousel/CylinderCarousel.jsx';
+import Evidence from './components/sections/Evidence.jsx';
 import BlueprintHUD from './components/hud/BlueprintHUD.jsx';
-import MomentumField from './components/physics/MomentumField.jsx';
-import Tunnel from './components/tunnel/Tunnel.jsx';
+import Limitations from './components/sections/Limitations.jsx';
+import GenieFeatures from './components/genie/GenieFeatures.jsx';
+import Close from './components/sections/Close.jsx';
 import { useMotionPrefs } from './lib/useMotionPrefs.js';
 import { setLenis } from './lib/scroll.js';
 
@@ -59,27 +58,22 @@ export default function App() {
     return () => clearTimeout(t);
   }, [reduced]);
 
+  // Page order follows the team's kit: hero, how it works, trust, evidence,
+  // your data, limitations, what's next, team + close.
   return (
     <>
-      <Nav reduced={reduced} />
-      <main>
-        <ClipIntro reduced={reduced} />
+      <Nav />
+      <ScanVideo />
+      <main id="top">
         <Hero reduced={reduced} coarse={coarse} />
         <Flythrough reduced={reduced} />
         <ProductFlip reduced={reduced} />
-        <ParticleFinger reduced={reduced} coarse={coarse} />
+        <Evidence />
+        <BlueprintHUD />
+        <Limitations />
         <GenieFeatures reduced={reduced} />
-        <CylinderCarousel reduced={reduced} />
-        <BlueprintHUD reduced={reduced} />
-        <MomentumField reduced={reduced} />
-        <Tunnel reduced={reduced} />
       </main>
-      <footer className="bg-[#061015] px-5 pb-10 md:px-10">
-        <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-3 border-t border-[#5EF2DE]/15 pt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-[#D9E6E4]/45 md:flex-row">
-          <span>Nail Vitals · Screening aid, not a diagnostic device</span>
-          <span>Processing on device with Apple Vision</span>
-        </div>
-      </footer>
+      <Close />
     </>
   );
 }

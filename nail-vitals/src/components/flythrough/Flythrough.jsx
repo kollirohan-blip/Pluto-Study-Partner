@@ -1,37 +1,37 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import reportShot from '../../assets/screens/06-report-card.webp';
+import trendShot from '../../assets/screens/03-clubbing-trend.webp';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const STATIONS = [
   {
     n: '01',
-    title: 'Side-View Capture',
-    body: 'A level guide lines up your index finger in profile. The shutter waits until the angle to the camera is under 1°.',
-    meta: 'LEVEL < 1.0° · AUTO-CAPTURE',
+    title: 'Point and hold',
+    body: 'Hold your index finger up, side-on to the camera. A live outline turns green when you’re lined up, a voice coaches you, and the photo takes itself. Three photos take about a minute.',
+    meta: '3 SIDE PHOTOS · ABOUT A MINUTE',
     icon: 'capture',
+    shot: null, // camera screens still to be recorded on a phone
   },
   {
     n: '02',
-    title: 'Vision Landmark Mapping',
-    body: "Apple's Vision framework finds the hand pose, then contour detection traces the nail plate, nail fold and pad.",
-    meta: 'HAND POSE · CONTOURS',
-    icon: 'landmarks',
+    title: 'Three signs, one clear result',
+    body: 'Nail angle, fingertip angle and thickness ratio, each against its published limit. The result is the middle of 3 readings, and it takes 2 of the 3 signs to suggest a doctor.',
+    meta: 'TYPICAL · MEASURE AGAIN · WORTH DISCUSSING',
+    icon: 'angle',
+    shot: reportShot,
+    alt: 'Result screen: Nothing stood out today, 166.8° ± 3°, Typical',
   },
   {
     n: '03',
-    title: 'Lovibond & DP/IP Calculation',
-    body: 'The angle at the nail fold and the ratio of distal to interphalangeal depth are computed from the traced outline.',
-    meta: '∠ 162.4° · DP/IP 0.88',
-    icon: 'angle',
-  },
-  {
-    n: '04',
-    title: 'Checkup Reminders',
-    body: 'Pick a schedule. Nail Vitals reminds you to repeat the photo so any change over weeks becomes visible.',
-    meta: 'EVERY 14 DAYS · LOCAL',
+    title: 'Your trend over time',
+    body: 'Every assessment lands on your own chart, with the typical band and the limit marked. A reminder brings you back: in 2 weeks after a typical result, tomorrow after “measure again”.',
+    meta: '1M · 6M · 1Y',
     icon: 'bell',
+    shot: trendShot,
+    alt: 'Clubbing page: nail-angle trend over 6 months under the 176° cut-off',
   },
 ];
 
@@ -39,7 +39,8 @@ const STATIONS = [
 const GAP = 900;
 const FIRST = 300;
 const dist = (i) => FIRST + i * GAP;
-const PLANE_H = FIRST + GAP * 4 + 600;
+const LAST = STATIONS.length - 1;
+const PLANE_H = FIRST + GAP * STATIONS.length + 900;
 
 function Icon({ kind }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5 };
@@ -49,7 +50,7 @@ function Icon({ kind }) {
         <>
           <rect x="1" y="1" width="54" height="38" rx="6" {...p} />
           <path d="M8 25 C18 23 30 21 38 22 C44 22 48 25 48 28 C48 31 44 32 38 31 C28 30 18 31 8 31" {...p} />
-          <path d="M4 20 H52" {...p} strokeDasharray="3 3" opacity="0.6" />
+          <path d="M8 25 C18 23 30 21 38 22 C44 22 48 25 48 28 C48 31 44 32 38 31 C28 30 18 31 8 31" fill="none" stroke="#12B5A6" strokeWidth="2.5" opacity="0.55" />
         </>
       )}
       {kind === 'landmarks' && (
@@ -81,7 +82,7 @@ function Icon({ kind }) {
 function StationCard({ s, flat }) {
   return (
     <article
-      className={`w-[min(78vw,340px)] rounded-[14px] border border-ink/15 bg-white/95 p-5 shadow-[0_30px_60px_-30px_rgba(10,15,18,0.35)] ${
+      className={`w-[min(80vw,360px)] rounded-[14px] border border-ink/15 bg-white/95 p-5 shadow-[0_30px_60px_-30px_rgba(10,15,18,0.35)] ${
         flat ? '' : 'backdrop-blur'
       }`}
     >
@@ -89,6 +90,11 @@ function StationCard({ s, flat }) {
         <span className="font-mono text-[11px] tracking-[0.14em] text-ink/50">STATION {s.n}</span>
         <Icon kind={s.icon} />
       </div>
+      {s.shot && (
+        <div className="mt-4 h-[150px] overflow-hidden rounded-[10px] border border-ink/10 md:h-[180px]">
+          <img src={s.shot} alt={s.alt} className="w-full" loading="lazy" />
+        </div>
+      )}
       <h3 className="mt-4 text-[22px] font-medium leading-tight tracking-[-0.02em] text-ink">{s.title}</h3>
       <p className="mt-2 text-[14px] leading-relaxed text-ink/65">{s.body}</p>
       <p className="mt-4 border-t border-ink/10 pt-3 font-mono text-[10.5px] tracking-[0.12em] text-[#0B7A70]">{s.meta}</p>
@@ -132,21 +138,21 @@ export default function Flythrough({ reduced }) {
         }
       };
       apply();
-      const endTy = dist(3) - 0.42 * window.innerHeight;
+      const endTy = dist(LAST) - 0.42 * window.innerHeight;
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         onUpdate: apply,
         scrollTrigger: {
           trigger: root.current,
           start: 'top top',
-          end: '+=420%',
+          end: '+=330%',
           scrub: 0.8,
           pin: pin.current,
           invalidateOnRefresh: true,
         },
       });
       tl.to(st, { rx: 55, duration: 0.14, ease: 'power2.inOut' })
-        .to(st, { ty: dist(3) - 120, duration: 0.72 })
+        .to(st, { ty: dist(LAST) - 120, duration: 0.72 })
         .to(st, { rx: 0, ty: () => endTy, duration: 0.14, ease: 'power2.inOut' });
     }, root);
     return () => ctx.revert();
@@ -157,7 +163,7 @@ export default function Flythrough({ reduced }) {
       <section id="method" aria-labelledby="method-title" className="bg-paper px-5 py-24 md:px-10">
         <div className="mx-auto max-w-[1440px]">
           <h2 id="method-title" className="text-[clamp(2rem,4.5vw,3.5rem)] font-medium tracking-tightest">How it works</h2>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {STATIONS.map((s) => <StationCard key={s.n} s={s} flat />)}
           </div>
         </div>
@@ -177,7 +183,7 @@ export default function Flythrough({ reduced }) {
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">How it works</p>
             <h2 id="method-title" className="mt-3 max-w-[14ch] text-[clamp(1.9rem,4vw,3.25rem)] font-medium leading-[0.95] tracking-tightest">
-              Photo to follow-up, in four stations.
+              Three photos, about a minute.
             </h2>
           </div>
           <ol className="hidden gap-2 font-mono text-[11px] tracking-[0.12em] md:flex md:flex-col" aria-label="Stations">

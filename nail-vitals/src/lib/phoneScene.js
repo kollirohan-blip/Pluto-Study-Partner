@@ -55,7 +55,9 @@ export class PhoneScene {
 
     const W = 3, H = 6.2, R = 0.5, D = 0.24;
     this.textures = screens.map((c) => {
-      const t = new THREE.CanvasTexture(c);
+      // canvases or loaded <img> screenshots
+      const t = c instanceof HTMLCanvasElement ? new THREE.CanvasTexture(c) : new THREE.Texture(c);
+      t.needsUpdate = true;
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
       return t;

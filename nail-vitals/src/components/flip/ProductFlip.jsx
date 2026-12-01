@@ -1,48 +1,63 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { drawPhoneScreen } from '../../lib/screens.js';
 import { useNearViewport } from '../../lib/useNearViewport.js';
+import checksShot from '../../assets/screens/09-check-numbers.webp';
+import trendShot from '../../assets/screens/03-clubbing-trend.webp';
+import reportShot from '../../assets/screens/06-report-card.webp';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const STEPS = [
   {
-    key: 'align',
-    eyebrow: 'Step 1 · Capture',
-    title: 'Live side-view alignment',
-    body: 'An on-screen guide levels your finger in profile and waits for a steady frame before it captures.',
+    key: 'checks',
+    eyebrow: 'Retakes, not guesses',
+    title: 'Six checks on every photo',
+    body: 'Sharp photo, background contrast, finger straight, nail side-on, clear cuticle fold, same finger each time. If one fails, the app tells you why and asks for another photo.',
+    shot: checksShot,
+    alt: 'Measurement checks: 6 of 6 passed, each with its number and pass rule',
     badges: [
-      { text: 'LEVEL 0.4°', pos: 'left-[6%] top-[30%] md:left-[30%]' },
-      { text: 'Finger detected', pos: 'right-[6%] top-[48%] md:right-[29%]' },
-      { text: 'Auto-capture when steady', pos: 'left-[8%] bottom-[22%] md:left-[31%]' },
+      { text: '6 of 6 passed', pos: 'left-[6%] top-[30%] md:left-[29%]' },
+      { text: 'Each check shows its number', pos: 'right-[6%] top-[48%] md:right-[27%]' },
+      { text: 'Fails → retake, with a reason', pos: 'left-[8%] bottom-[22%] md:left-[29%]' },
     ],
     theme: { bg: '#0B1013', fg: '#EAF7F5', sub: 'rgba(234,247,245,0.62)', badge: 'rgba(94,242,222,0.12)', badgeFg: '#5EF2DE' },
   },
   {
-    key: 'measure',
-    eyebrow: 'Step 2 · Measure',
-    title: 'Angle and ratio readout',
-    body: 'Lovibond angle against the 180° threshold, and DP/IP depth ratio against 1.0, with a plain-language result.',
+    key: 'uncertainty',
+    eyebrow: 'Uncertainty on screen',
+    title: 'Every number carries its ± range',
+    body: 'How far a scan of the same finger usually moves from day to day in repeat tests, shown next to the result. You can see all 3 readings and how far apart they were.',
+    shot: trendShot,
+    alt: 'Clubbing trend: latest assessment 166.8° ± 3°, 6 of 6 checks passed, under the 176° cut-off',
     badges: [
-      { text: '∠ 162.4°', pos: 'left-[6%] top-[28%] md:left-[30%]' },
-      { text: 'DP/IP 0.88', pos: 'right-[6%] top-[44%] md:right-[29%]' },
-      { text: 'Within typical range', pos: 'right-[8%] bottom-[22%] md:right-[30%]' },
+      { text: '166.8° ± 3°', pos: 'left-[6%] top-[28%] md:left-[30%]' },
+      { text: 'Middle of 3 readings', pos: 'right-[6%] top-[44%] md:right-[28%]' },
+      { text: 'Limit 176° marked on the chart', pos: 'right-[8%] bottom-[22%] md:right-[28%]' },
     ],
     theme: { bg: '#F5F6F6', fg: '#0A0F12', sub: 'rgba(10,15,18,0.62)', badge: '#FFFFFF', badgeFg: '#0A0F12' },
   },
   {
-    key: 'trend',
-    eyebrow: 'Step 3 · Follow up',
-    title: 'Trend history and checkup alerts',
-    body: 'Every scan is kept on your phone. Scheduled reminders bring you back, and the chart shows how the numbers move.',
+    key: 'result',
+    eyebrow: 'Agreement before alarm',
+    title: 'Plain words, and 2 of 3 signs to agree',
+    body: 'Results read Typical, Measure again, or Worth discussing with a doctor. One sign past its limit means measure again, not alarm. Every result says it is a screening aid, not a diagnosis.',
+    shot: reportShot,
+    alt: 'Result screen: Nothing stood out today, with what to do next and a screening-aid notice',
     badges: [
-      { text: '8 scans · 16 weeks', pos: 'left-[6%] top-[30%] md:left-[30%]' },
-      { text: 'Checkup due Monday', pos: 'right-[6%] top-[52%] md:right-[29%]' },
-      { text: 'Stored on device', pos: 'left-[8%] bottom-[22%] md:left-[31%]' },
+      { text: 'Nothing stood out today', pos: 'left-[6%] top-[30%] md:left-[29%]' },
+      { text: 'Reminder in 2 weeks', pos: 'right-[6%] top-[52%] md:right-[28%]' },
+      { text: 'Screening aid, not a diagnosis', pos: 'left-[8%] bottom-[22%] md:left-[28%]' },
     ],
     theme: { bg: '#E6F1EF', fg: '#0A0F12', sub: 'rgba(10,15,18,0.62)', badge: '#FFFFFF', badgeFg: '#0B7A70' },
   },
+];
+
+const SOURCES = [
+  ['Myers & Farquhar, JAMA 2001', 'Limits: 176° nail angle, 192° fingertip angle, 1.0 thickness ratio'],
+  ['Bentley et al., Lancet 1976', 'Healthy nail angle 168.3° ± 3.6'],
+  ['Husarik et al., Swiss Med Wkly 2002', 'Healthy fingertip angle 178.9° ± 4.7 (123 people)'],
+  ['Regan, Tagg & Thomson, Lancet 1967', 'Introduced the hyponychial (fingertip) angle'],
 ];
 
 // Hold on each state, rotate between them
@@ -53,10 +68,43 @@ const stepCurve = (x) => {
   return i + s * s * (3 - 2 * s);
 };
 
-function PhoneFallback({ src, label }) {
+function loadImages(srcs) {
+  return Promise.all(
+    srcs.map(
+      (src) =>
+        new Promise((res, rej) => {
+          const img = new Image();
+          img.onload = () => res(img);
+          img.onerror = rej;
+          img.src = src;
+        }),
+    ),
+  );
+}
+
+function PhoneStill({ src, alt }) {
   return (
-    <div className="relative mx-auto aspect-[3/6.2] w-[min(52vw,240px)] rounded-[38px] bg-[#22272b] p-[6px] shadow-2xl">
-      <img src={src} alt={label} className="h-full w-full rounded-[32px] object-cover" />
+    <div className="mx-auto w-[min(60vw,250px)] rounded-[40px] bg-[#1b1f22] p-[6px] shadow-2xl">
+      <img src={src} alt={alt} className="block w-full rounded-[34px]" />
+    </div>
+  );
+}
+
+function Sources() {
+  return (
+    <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-10">
+      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">Published limits, linked sources</p>
+      <h3 className="mt-3 max-w-[22ch] text-[clamp(1.6rem,3vw,2.4rem)] font-medium leading-tight tracking-[-0.02em]">
+        Every limit in the app links to the study it comes from.
+      </h3>
+      <ul className="mt-8 grid gap-px overflow-hidden rounded-[14px] border border-ink/10 bg-ink/10 md:grid-cols-2">
+        {SOURCES.map(([who, what]) => (
+          <li key={who} className="bg-paper p-5">
+            <p className="text-[15px] font-medium">{who}</p>
+            <p className="mt-1 text-[14px] text-ink/65">{what}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -68,11 +116,9 @@ export default function ProductFlip({ reduced }) {
   const sceneRef = useRef(null);
   const progress = useRef(0);
   const [state, setState] = useState(0);
+  const [ready, setReady] = useState(false);
   const near = useNearViewport(root, '40% 0px');
-  const screens = useMemo(() => [0, 1, 2].map((i) => drawPhoneScreen(i)), []);
-  const stills = useMemo(() => screens.map((c) => c.toDataURL('image/png')), [screens]);
 
-  // Scroll -> target rotation
   useLayoutEffect(() => {
     if (reduced) return undefined;
     const ctx = gsap.context(() => {
@@ -92,87 +138,91 @@ export default function ProductFlip({ reduced }) {
     return () => ctx.revert();
   }, [reduced]);
 
-  // Three scene lifecycle (only while near the viewport)
   useEffect(() => {
     if (reduced || !near || !host.current) return undefined;
     let scene;
     let alive = true;
     let tick;
-    import('../../lib/phoneScene.js').then(({ PhoneScene }) => {
-      if (!alive) return;
-      try {
-        scene = new PhoneScene({ container: host.current, screens, onState: setState });
-      } catch (e) {
-        console.warn('[NailVitals] phone scene unavailable', e);
-        return;
-      }
-      sceneRef.current = scene;
-      const t = stepCurve(progress.current * 2) * Math.PI * 2;
-      scene.rot = t;
-      scene.setTarget(t);
-      tick = (_t, d) => scene.tick(d / 1000);
-      gsap.ticker.add(tick);
-      const ro = new ResizeObserver(() => scene.resize());
-      ro.observe(host.current);
-      scene._ro = ro;
-    });
+    let ro;
+    Promise.all([import('../../lib/phoneScene.js'), loadImages(STEPS.map((s) => s.shot))])
+      .then(([{ PhoneScene }, imgs]) => {
+        if (!alive) return;
+        scene = new PhoneScene({ container: host.current, screens: imgs, onState: setState });
+        sceneRef.current = scene;
+        const t = stepCurve(progress.current * 2) * Math.PI * 2;
+        scene.rot = t;
+        scene.setTarget(t);
+        tick = (_t, d) => scene.tick(d / 1000);
+        gsap.ticker.add(tick);
+        ro = new ResizeObserver(() => scene.resize());
+        ro.observe(host.current);
+        setReady(true);
+      })
+      .catch((e) => console.warn('[NailVitals] phone scene unavailable', e));
     return () => {
       alive = false;
       if (tick) gsap.ticker.remove(tick);
-      scene?._ro?.disconnect();
+      ro?.disconnect();
       scene?.dispose();
       sceneRef.current = null;
+      setReady(false);
     };
-  }, [near, reduced, screens]);
+  }, [near, reduced]);
 
   if (reduced) {
     return (
-      <section id="app" aria-label="The app" className="bg-paper px-5 py-24 md:px-10">
-        <div className="mx-auto grid max-w-[1200px] gap-14 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <div key={s.key}>
-              <PhoneFallback src={stills[i]} label={`${s.title} screen`} />
-              <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">{s.eyebrow}</p>
-              <h3 className="mt-2 text-2xl font-medium tracking-[-0.02em]">{s.title}</h3>
-              <p className="mt-2 text-ink/65">{s.body}</p>
-            </div>
-          ))}
+      <section id="trust" aria-labelledby="trust-title" className="bg-paper">
+        <div className="mx-auto max-w-[1200px] px-5 pt-24 md:px-10">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">Built to be trusted</p>
+          <h2 id="trust-title" className="mt-3 max-w-[18ch] text-[clamp(2rem,4.4vw,3.5rem)] font-medium leading-[0.95] tracking-tightest">
+            It won&apos;t guess, and it shows its uncertainty.
+          </h2>
+          <div className="mt-14 grid gap-14 md:grid-cols-3">
+            {STEPS.map((s) => (
+              <div key={s.key}>
+                <PhoneStill src={s.shot} alt={s.alt} />
+                <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/55">{s.eyebrow}</p>
+                <h3 className="mt-2 text-2xl font-medium tracking-[-0.02em]">{s.title}</h3>
+                <p className="mt-2 text-ink/65">{s.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
+        <Sources />
       </section>
     );
   }
 
   const theme = STEPS[state].theme;
   return (
-    <section id="app" ref={root} aria-label="The app" className="relative">
+    <section id="trust" ref={root} aria-labelledby="trust-title" className="relative bg-paper">
       <div
         ref={pin}
         className="relative h-[100svh] w-full overflow-hidden transition-colors duration-700"
         style={{ backgroundColor: theme.bg, color: theme.fg }}
       >
         <div ref={host} className="absolute inset-0" />
-        {!sceneRef.current && !near && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <PhoneFallback src={stills[state]} label="" />
+        {!ready && (
+          <div className="absolute inset-0 flex items-center justify-center pt-24 md:pt-0">
+            <PhoneStill src={STEPS[state].shot} alt="" />
           </div>
         )}
 
-        {/* Copy */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-[1440px] px-5 pt-24 md:px-10 md:pt-[22vh]">
-          <div className="max-w-[340px]" aria-live="polite">
+        <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-[1440px] px-5 pt-24 md:px-10 md:pt-[18vh]">
+          <div className="max-w-[360px]" aria-live="polite">
             <p className="font-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: theme.sub }}>
-              {STEPS[state].eyebrow}
+              Built to be trusted · {STEPS[state].eyebrow}
             </p>
-            <h2 key={state} className="mt-3 animate-[nvIn_.6s_ease-out] text-[clamp(1.8rem,3.6vw,3rem)] font-medium leading-[0.98] tracking-tightest">
+            <h2 id="trust-title" key={state} className="mt-3 animate-[nvIn_.6s_ease-out] text-[clamp(1.8rem,3.4vw,2.9rem)] font-medium leading-[0.98] tracking-tightest">
               {STEPS[state].title}
             </h2>
             <p className="mt-4 hidden text-[15px] leading-relaxed md:block" style={{ color: theme.sub }}>
               {STEPS[state].body}
             </p>
+            <p className="sr-only">{STEPS[state].alt}</p>
           </div>
         </div>
 
-        {/* Step ticks */}
         <ol className="absolute bottom-8 left-1/2 flex -translate-x-1/2 gap-3" aria-hidden="true">
           {STEPS.map((s, i) => (
             <li
@@ -183,13 +233,12 @@ export default function ProductFlip({ reduced }) {
           ))}
         </ol>
 
-        {/* Floating callouts */}
         {STEPS.map((s, i) =>
           s.badges.map((b, j) => (
             <span
               key={`${s.key}-${j}`}
-              aria-hidden={i !== state}
-              className={`absolute ${b.pos} hidden rounded-full px-4 py-2 font-mono text-[11px] tracking-[0.08em] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)] transition-all duration-500 sm:block`}
+              aria-hidden="true"
+              className={`absolute ${b.pos} hidden rounded-full px-4 py-2 font-mono text-[11px] tracking-[0.06em] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)] transition-all duration-500 sm:block`}
               style={{
                 background: theme.badge,
                 color: theme.badgeFg,
@@ -203,6 +252,7 @@ export default function ProductFlip({ reduced }) {
           )),
         )}
       </div>
+      <Sources />
     </section>
   );
 }
