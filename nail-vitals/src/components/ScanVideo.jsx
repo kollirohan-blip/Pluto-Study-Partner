@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import videoSrc from '../assets/video/nail-vitals-45s.mp4';
 
 /**
- * "Watch the 45-second video": the team's RSQ video (43 s, 720p, captions
+ * "Watch the 45-second video": the team's RSQ video (42 s, 720p, captions
  * burned in). In the single-file build Vite inlines it as a data URI; it is
  * turned into a blob URL before playing, since some browsers (Safari) won't
  * seek inside a long data: video.
@@ -101,7 +101,7 @@ export default function ScanVideo() {
               controls
               playsInline
               preload="auto"
-              aria-label="Nail Vitals RSQ video, 43 seconds, with captions"
+              aria-label="Nail Vitals RSQ video, 42 seconds, with captions"
             />
           )}
         </div>
