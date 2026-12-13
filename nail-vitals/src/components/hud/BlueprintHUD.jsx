@@ -1,14 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-// Where data goes, exactly as the app works (report section 5, "Privacy, exactly").
+// Where data goes, in the wording of the team's Dec 13, 2026 kit (section 8):
+// "Photos never leave your phone", never "nothing leaves the device" (Ask uses a server).
 const NODES = [
   { id: 'camera', label: 'Camera', sub: '3 side photos', area: 'camera' },
   { id: 'pose', label: 'Apple Vision hand pose', sub: 'Finds the raised index finger (21 joints)', area: 'pose' },
   { id: 'outline', label: 'Subject outline', sub: 'Apple Vision traces the finger', area: 'outline' },
   { id: 'signs', label: 'Three signs + six checks', sub: 'The app’s own geometry', area: 'signs' },
   { id: 'store', label: 'Saved on this iPhone', sub: 'Numbers only: readings, checks, date, finger', area: 'store' },
-  { id: 'discard', label: 'Photos discarded', sub: 'Not kept after measuring', area: 'discard', aux: true },
-  { id: 'share', label: 'Share with your doctor', sub: 'FHIR file, only when you tap it', area: 'share', aux: true },
+  { id: 'discard', label: 'Photos never leave', sub: 'Measured on the iPhone, then not kept', area: 'discard', aux: true },
+  { id: 'share', label: 'Share with your doctor', sub: 'One tap, when you choose. Numbers, never a photo.', area: 'share', aux: true, leaves: true, tag: 'LEAVES PHONE · WHEN YOU TAP' },
   { id: 'ask', label: 'Ask (optional)', sub: 'Question + numbers to Gemini via our server. Never a photo.', area: 'ask', aux: true, leaves: true },
 ];
 const EDGES = [
@@ -22,7 +23,7 @@ const EDGES = [
 ];
 const BADGES = [
   { v: 'On iPhone', k: 'Measuring needs no internet' },
-  { v: 'No account', k: 'Delete one result or all' },
+  { v: 'No account', k: 'Delete any result, or everything' },
   { v: 'Never a photo', k: 'Leaves the phone, even with Ask' },
 ];
 
@@ -87,7 +88,7 @@ export default function BlueprintHUD() {
       <div className="mx-auto max-w-[1300px]">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5EF2DE]/80">Your data</p>
+            <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-[#5EF2DE]/80">Your data</p>
             <h2 id="hud-title" className="mt-3 max-w-[16ch] text-[clamp(2rem,4.4vw,3.5rem)] font-medium leading-[0.95] tracking-tightest text-[#F2F7F6]">
               Measured on your iPhone. Photos stay there.
             </h2>
@@ -96,7 +97,7 @@ export default function BlueprintHUD() {
             {BADGES.map((b) => (
               <div key={b.k} className="bg-black px-4 py-3 md:px-6">
                 <dd className="text-[15px] font-medium text-[#F2F7F6] md:text-[18px]">{b.v}</dd>
-                <dt className="mt-1 text-[9.5px] uppercase tracking-[0.12em] text-[#D9E6E4]/55">{b.k}</dt>
+                <dt className="mt-1 text-[12px] uppercase tracking-[0.12em] text-[#D9E6E4]/65">{b.k}</dt>
               </div>
             ))}
           </dl>
@@ -147,21 +148,23 @@ export default function BlueprintHUD() {
                 } ${n.aux ? 'border-dashed' : ''}`}
                 aria-label={`${n.label}: ${n.sub}`}
               >
-                <span className={`font-mono text-[9.5px] tracking-[0.16em] ${n.leaves ? 'text-[#FFB547]' : 'text-[#5EF2DE]/70'}`}>
-                  {n.leaves ? 'LEAVES PHONE · OPTIONAL' : 'ON iPHONE'}
+                <span className={`font-mono text-[12px] tracking-[0.16em] ${n.leaves ? 'text-[#FFB547]' : 'text-[#5EF2DE]/70'}`}>
+                  {n.tag || (n.leaves ? 'LEAVES PHONE · OPTIONAL' : 'ON iPHONE')}
                 </span>
                 <span className="mt-3 block text-[15px] font-medium leading-tight text-[#F2F7F6]">{n.label}</span>
-                <span className="mt-1 block font-mono text-[10.5px] leading-snug tracking-[0.04em] text-[#D9E6E4]/55">{n.sub}</span>
+                <span className="mt-1 block font-mono text-[12px] leading-snug tracking-[0.04em] text-[#D9E6E4]/65">{n.sub}</span>
               </button>
             ))}
           </div>
         </div>
 
         <p className="mt-10 max-w-[64ch] text-[14px] leading-relaxed text-[#D9E6E4]/60">
-          Apple’s on-device Vision framework finds your hand and traces your finger’s outline. Only the
-          numbers are saved. Reminders are local notifications. If you use Ask, your question and numbers
-          go to Google’s Gemini through our server, never a photo. Hover or tab through a step to trace
-          where its data goes.
+          Photos never leave your phone: they’re measured on the iPhone, and only the numbers are saved.
+          There’s no account to sign up for, and you can delete any result, or everything, in Settings.
+          If you use Ask, your question and numbers go to Gemini through the team’s server, never a photo.
+          Highlights are written by fixed rules, not AI, so they can’t make things up. Every result says
+          “A screening aid, not a diagnosis,” and a big change asks for another assessment, not a
+          diagnosis. Hover or tab through a step to trace where its data goes.
         </p>
       </div>
     </section>

@@ -8,13 +8,13 @@ import { FINGER_OUTLINE_D, DETAILS, figureBox, phoneBox, pathToSvg, NAIL_BED, MO
 
 gsap.registerPlugin(ScrollTrigger);
 
-const HEADLINE = ['The fingertip,', 'measured.'];
+const HEADLINE = ['Clubbing,', 'measured.'];
 
 const METRICS = [
   { value: '176°', label: 'Nail-angle limit · JAMA 2001' },
   { value: '192°', label: 'Fingertip-angle limit' },
   { value: '1.0', label: 'Thickness-ratio limit' },
-  { value: '≈168°', label: 'Typical nail angle · Bentley 1976' },
+  { value: '≈168°', label: 'Healthy nail angle · Lancet 1976' },
 ];
 
 export default function Hero({ reduced, coarse }) {
@@ -169,12 +169,12 @@ export default function Hero({ reduced, coarse }) {
 
         {/* Body */}
         <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pb-6 pt-24 md:px-10 md:pt-[14vh]">
-          <div data-fade className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/65">
+          <div data-fade className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-3 font-mono text-[12px] uppercase tracking-[0.16em] text-white/65">
             <span className="flex items-center gap-3">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
-              Finger clubbing screening · iPhone
+              Finger clubbing screening for iPhone
             </span>
-            <span className="rounded-full border border-white/40 px-3 py-1 tracking-[0.12em]">In private testing on iPhone</span>
+            <span className="rounded-full border border-white/40 px-3 py-1 tracking-[0.12em]">Coming to iPhone</span>
           </div>
 
           <h1
@@ -191,11 +191,9 @@ export default function Hero({ reduced, coarse }) {
           <div data-rule className="mt-8 h-px w-full max-w-[520px] bg-white/40" aria-hidden="true" />
 
           <p data-fade className="mt-6 max-w-[48ch] text-[15px] leading-relaxed text-white/70 md:text-[17px]">
-            Three side photos of your index finger. Nail Vitals measures the three signs doctors use
-            to check for clubbing, the <span className="text-white">nail angle</span>, the{' '}
-            <span className="text-white">fingertip angle</span> and the{' '}
-            <span className="text-white">thickness ratio</span>, and compares each with its published
-            limit. Do it every few weeks and watch your own trend.
+            Since Hippocrates, doctors have judged clubbing by eye. Nail Vitals measures it: three side
+            photos of your finger, the <span className="text-white">three clinical signs</span> doctors use,
+            and <span className="text-white">one clear answer</span> in about a minute.
           </p>
 
           <div data-fade className="mt-8 flex flex-wrap items-center gap-3">
@@ -207,19 +205,19 @@ export default function Hero({ reduced, coarse }) {
               <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor">
                 <path d="M3 1.5v11l9-5.5z" />
               </svg>
-              Watch a real scan
+              Watch the 45-second video
             </button>
             <a
               href="#method"
               className="inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-[15px] text-white/80 underline-offset-4 transition-colors hover:text-white hover:underline"
             >
-              How it measures
+              How it works
               <span aria-hidden="true">→</span>
             </a>
           </div>
 
-          <p data-fade className="mt-5 max-w-[52ch] font-mono text-[10.5px] uppercase leading-relaxed tracking-[0.1em] text-white/50">
-            A screening aid, not a diagnosis. Share any result with your doctor.
+          <p data-fade className="mt-5 max-w-[52ch] font-mono text-[12px] uppercase leading-relaxed tracking-[0.1em] text-white/75">
+            A screening aid, not a diagnosis.
           </p>
 
           {/* Bottom rail */}
@@ -229,7 +227,7 @@ export default function Hero({ reduced, coarse }) {
                 <div key={m.label} data-fade className="border-t border-white/30 pt-3">
                   <dt className="sr-only">{m.label}</dt>
                   <dd className="tabular text-[20px] font-medium tracking-[-0.02em] md:text-[22px]">{m.value}</dd>
-                  <dd className="mt-1 font-mono text-[10px] uppercase leading-snug tracking-[0.12em] text-white/55">
+                  <dd className="mt-1 font-mono text-[12px] uppercase leading-snug tracking-[0.12em] text-white/65">
                     {m.label}
                   </dd>
                 </div>
@@ -238,7 +236,7 @@ export default function Hero({ reduced, coarse }) {
             <div
               data-fade
               aria-hidden="true"
-              className="hidden items-center gap-4 font-mono text-[10px] uppercase tracking-[0.16em] text-white/55 md:flex"
+              className="hidden items-center gap-4 font-mono text-[12px] uppercase tracking-[0.16em] text-white/65 md:flex"
             >
               <span className="flex items-center gap-2">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -267,7 +265,7 @@ export default function Hero({ reduced, coarse }) {
           <div className="rounded-[44px] bg-[#2a2f33] p-[7px] shadow-[0_40px_120px_-30px_rgba(86,182,198,0.35)] ring-1 ring-white/10">
             <img src={summaryShot} alt="Nail Vitals Summary screen: nail angle 166.8°, Typical, below the 176° limit" className="block w-full rounded-[38px]" />
           </div>
-          <figcaption className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">
+          <figcaption className="mt-3 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-white/60">
             Real app · sample history
           </figcaption>
         </figure>

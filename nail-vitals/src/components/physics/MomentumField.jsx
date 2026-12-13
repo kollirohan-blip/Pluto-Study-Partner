@@ -10,6 +10,8 @@ export default function MomentumField({ reduced }) {
   const host = useRef(null);
   const near = useNearViewport(root, '30% 0px');
   const [tone, setTone] = useState(0);
+  // touch screens tap rather than click, and can't "push through" without a cursor
+  const [touch] = useState(() => window.matchMedia('(hover: none), (pointer: coarse)').matches);
 
   useEffect(() => {
     if (!near || !host.current) return undefined;
@@ -96,12 +98,12 @@ export default function MomentumField({ reduced }) {
           className="pointer-events-auto mt-10 inline-flex items-center gap-3 rounded-full bg-[#F2F7F6] px-7 py-4 text-[15px] font-medium text-black transition-transform hover:scale-[1.02] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#56B6C6]"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor"><path d="M3 1.5v11l9-5.5z" /></svg>
-          Watch a real scan
+          Watch the 45-second video
         </button>
-        <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-white/50">In private testing on iPhone</p>
+        <p className="mt-6 font-mono text-[12px] uppercase tracking-[0.14em] text-white/60">Coming to iPhone</p>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-6 mx-auto flex max-w-[1440px] justify-between px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/45 md:px-10">
-        <span>{reduced ? 'Click to change colours' : 'Push through them · click to scatter'}</span>
+      <div className="pointer-events-none absolute inset-x-0 bottom-6 mx-auto flex max-w-[1440px] justify-between gap-6 px-5 font-mono text-[12px] uppercase tracking-[0.16em] text-white/55 md:px-10">
+        <span>{reduced ? `${touch ? 'Tap' : 'Click'} to change colours` : touch ? 'Tap to scatter' : 'Push through them · click to scatter'}</span>
         <span aria-live="polite">App colour · {TONE_NAMES[tone]}</span>
       </div>
     </section>

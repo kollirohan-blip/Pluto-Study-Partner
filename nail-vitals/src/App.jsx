@@ -14,6 +14,9 @@ import BlueprintHUD from './components/hud/BlueprintHUD.jsx';
 import Limitations from './components/sections/Limitations.jsx';
 import GenieFeatures from './components/genie/GenieFeatures.jsx';
 import Close from './components/sections/Close.jsx';
+import WhyItMatters from './components/sections/WhyItMatters.jsx';
+import Tech from './components/sections/Tech.jsx';
+import Features from './components/sections/Features.jsx';
 import { useMotionPrefs } from './lib/useMotionPrefs.js';
 import { setLenis } from './lib/scroll.js';
 
@@ -69,10 +72,13 @@ export default function App() {
       <main id="top">
         <Tunnel reduced={reduced} />
         <Hero reduced={reduced} coarse={coarse} />
+        <WhyItMatters />
         <Flythrough reduced={reduced} />
         <ProductFlip reduced={reduced} />
+        <Tech />
         <Evidence />
         <BlueprintHUD />
+        <Features />
         <Limitations />
         <GenieFeatures reduced={reduced} />
       </main>

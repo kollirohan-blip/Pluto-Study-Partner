@@ -71,7 +71,7 @@ export const DETAILS = [
 // Example reading shown on the page (from the app's sample-history screenshots).
 // Always labelled "Example" where it appears.
 export const READING = {
-  nailAngle: 166.8, // profile (Lovibond) angle, ±3° day-to-day
+  nailAngle: 166.8, // profile (Lovibond) angle (shown without ±, as the app does since Dec 9)
   fingertipAngle: 178.2, // hyponychial angle
   ratio: 0.82, // phalangeal depth ratio DPD/IPD
 };

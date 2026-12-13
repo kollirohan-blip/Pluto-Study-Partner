@@ -17,23 +17,23 @@ const STEPS = [
     shot: checksShot,
     alt: 'Measurement checks: 6 of 6 passed, each with its number and pass rule',
     badges: [
-      { text: '6 of 6 passed', pos: 'left-[6%] top-[30%] md:left-[29%]' },
-      { text: 'Each check shows its number', pos: 'right-[6%] top-[48%] md:right-[27%]' },
-      { text: 'Fails → retake, with a reason', pos: 'left-[8%] bottom-[22%] md:left-[29%]' },
+      { text: '6 of 6 passed', pos: 'top-[34%]' },
+      { text: 'Each check shows its number', pos: 'top-[46%]' },
+      { text: 'Fails → retake, with a reason', pos: 'top-[58%]' },
     ],
     theme: { bg: '#000000', fg: '#F2F7F6', sub: 'rgba(242,247,246,0.62)', badge: 'rgba(86,182,198,0.14)', badgeFg: '#7FD0DC' },
   },
   {
     key: 'uncertainty',
-    eyebrow: 'Uncertainty on screen',
-    title: 'Every number carries its ± range',
-    body: 'How far a scan of the same finger usually moves from day to day in repeat tests, shown next to the result. You can see all 3 readings and how far apart they were.',
+    eyebrow: 'Three readings, not one',
+    title: 'One odd photo can’t set your result',
+    body: 'Each assessment takes 3 photos and reports the middle reading. You can see all 3 readings and how far apart they were, with the 176° limit marked on your chart.',
     shot: trendShot,
-    alt: 'Clubbing trend: latest assessment 166.8° ± 3°, 6 of 6 checks passed, under the 176° cut-off',
+    alt: 'Clubbing trend: latest assessment 166.8°, Typical, 6 of 6 checks passed, under the 176° cut-off',
     badges: [
-      { text: '166.8° ± 3°', pos: 'left-[6%] top-[28%] md:left-[30%]' },
-      { text: 'Middle of 3 readings', pos: 'right-[6%] top-[44%] md:right-[28%]' },
-      { text: 'Limit 176° marked on the chart', pos: 'right-[8%] bottom-[22%] md:right-[28%]' },
+      { text: 'Latest: 166.8° · Typical', pos: 'top-[34%]' },
+      { text: 'Middle of 3 readings', pos: 'top-[46%]' },
+      { text: 'Limit 176° marked on the chart', pos: 'top-[58%]' },
     ],
     theme: { bg: '#071316', fg: '#F2F7F6', sub: 'rgba(242,247,246,0.62)', badge: '#16262A', badgeFg: '#F2F7F6' },
   },
@@ -41,30 +41,37 @@ const STEPS = [
     key: 'result',
     eyebrow: 'Agreement before alarm',
     title: 'Plain words, and 2 of 3 signs to agree',
-    body: 'Results read Typical, Measure again, or Worth discussing with a doctor. One sign past its limit means measure again, not alarm. Every result says it is a screening aid, not a diagnosis.',
+    body: 'Typical: all three signs inside their limits. Measure again: one past its limit, or a reading close to one. Worth discussing with a doctor: 2 of the 3 past. Always a colour, an icon and a word.',
     shot: reportShot,
     alt: 'Result screen: Nothing stood out today, with what to do next and a screening-aid notice',
     badges: [
-      { text: 'Nothing stood out today', pos: 'left-[6%] top-[30%] md:left-[29%]' },
-      { text: 'Reminder in 2 weeks', pos: 'right-[6%] top-[52%] md:right-[28%]' },
-      { text: 'Screening aid, not a diagnosis', pos: 'left-[8%] bottom-[22%] md:left-[28%]' },
+      { text: 'Nothing stood out today', pos: 'top-[34%]' },
+      { text: 'Reminder in 2 weeks', pos: 'top-[46%]' },
+      { text: 'Screening aid, not a diagnosis', pos: 'top-[58%]' },
     ],
     theme: { bg: '#0A1A12', fg: '#F2F7F6', sub: 'rgba(242,247,246,0.62)', badge: 'rgba(47,191,113,0.16)', badgeFg: '#5FD497' },
   },
 ];
 
+const SIGNS = [
+  { app: 'Nail angle', clinical: 'Profile (Lovibond) angle', what: 'The angle the nail makes as it leaves the cuticle fold', healthy: '168.3°', healthySrc: 'Bentley et al., The Lancet 1976', limit: '176°' },
+  { app: 'Fingertip angle', clinical: 'Hyponychial angle', what: 'Cuticle to joint crease vs cuticle to the nail’s free edge', healthy: '178.9°', healthySrc: 'Husarik et al., Swiss Med Wkly 2002', limit: '192°' },
+  { app: 'Thickness ratio', clinical: 'Depth ratio (DPD/IPD)', what: 'Finger thickness at the nail bed vs at the last joint', healthy: 'below 1.0', healthySrc: '', limit: '1.0' },
+];
+
 const SOURCES = [
-  ['Myers & Farquhar, JAMA 2001', 'Limits: 176° nail angle, 192° fingertip angle, 1.0 thickness ratio'],
-  ['Bentley et al., Lancet 1976', 'Healthy nail angle 168.3° ± 3.6'],
-  ['Husarik et al., Swiss Med Wkly 2002', 'Healthy fingertip angle 178.9° ± 4.7 (123 people)'],
-  ['Regan, Tagg & Thomson, Lancet 1967', 'Introduced the hyponychial (fingertip) angle'],
+  ['Myers & Farquhar, JAMA 2001;286(3):341–7', 'The three limits, and 3.9 times the odds of lung cancer when the depth ratio is over 1.0'],
+  ['Bentley, Moore & Shwachman, Lancet 1976;2:164–7', 'Healthy nail angle 168.3°'],
+  ['Husarik et al., Swiss Med Wkly 2002;132:132–8', 'Healthy fingertip angle 178.9°'],
+  ['Regan, Tagg & Thomson, Lancet 1967', 'Origin of the hyponychial (fingertip) angle'],
+  ['Sarkar et al., Lung India 2012', 'Clubbing and the diseases it can go with'],
 ];
 
 // Hold on each state, rotate between them
 const stepCurve = (x) => {
   const i = Math.min(Math.floor(x), 1);
   const f = x - i;
-  const s = Math.min(1, Math.max(0, (f - 0.2) / 0.6));
+  const s = Math.min(1, Math.max(0, (f - 0.32) / 0.36));
   return i + s * s * (3 - 2 * s);
 };
 
@@ -93,11 +100,38 @@ function PhoneStill({ src, alt }) {
 function Sources() {
   return (
     <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-10">
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#56B6C6]">Published limits, linked sources</p>
-      <h3 className="mt-3 max-w-[22ch] text-[clamp(1.6rem,3vw,2.4rem)] font-medium leading-tight tracking-[-0.02em]">
-        Every limit in the app links to the study it comes from.
+      <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-[#56B6C6]">The science</p>
+      <h3 className="mt-3 max-w-[24ch] text-[clamp(1.6rem,3vw,2.4rem)] font-medium leading-tight tracking-[-0.02em]">
+        Three published signs, each against its published limit.
       </h3>
-      <ul className="mt-8 grid gap-px overflow-hidden rounded-[14px] border border-white/10 bg-white/10 md:grid-cols-2">
+      <div className="mt-8 grid gap-px overflow-hidden rounded-[14px] border border-white/10 bg-white/10 md:grid-cols-3">
+        {SIGNS.map((s) => (
+          <div key={s.app} className="flex flex-col bg-[#0B0F11] p-6">
+            <p className="text-[19px] font-medium">{s.app}</p>
+            <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#7FD0DC]">{s.clinical}</p>
+            <p className="mt-3 flex-1 text-[14px] leading-relaxed text-white/65">{s.what}</p>
+            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
+              <div>
+                <dt className="font-mono text-[12px] uppercase tracking-[0.1em] text-white/55">Healthy average</dt>
+                <dd className="tabular mt-1 text-[20px] font-medium">{s.healthy}</dd>
+                {s.healthySrc && <dd className="mt-0.5 text-[12px] leading-snug text-white/50">{s.healthySrc}</dd>}
+              </div>
+              <div>
+                <dt className="font-mono text-[12px] uppercase tracking-[0.1em] text-white/55">Limit</dt>
+                <dd className="tabular mt-1 text-[20px] font-medium text-[#E3B65A]">{s.limit}</dd>
+                <dd className="mt-0.5 text-[12px] leading-snug text-white/50">JAMA 2001</dd>
+              </div>
+            </dl>
+          </div>
+        ))}
+      </div>
+      <p className="mt-6 max-w-[64ch] text-[15px] leading-relaxed text-white/75">
+        <span className="font-medium text-white">The 2-of-3 rule:</span> the app suggests a doctor only when
+        two signs agree, so one odd reading can’t cause a false alarm on its own. Every limit in the app
+        links to the study it comes from.
+      </p>
+      <p className="mt-12 font-mono text-[12px] uppercase tracking-[0.16em] text-[#56B6C6]">Sources</p>
+      <ul className="mt-4 grid gap-px overflow-hidden rounded-[14px] border border-white/10 bg-white/10 md:grid-cols-2">
         {SOURCES.map(([who, what]) => (
           <li key={who} className="bg-[#0B0F11] p-5">
             <p className="text-[15px] font-medium">{who}</p>
@@ -125,7 +159,7 @@ export default function ProductFlip({ reduced }) {
       ScrollTrigger.create({
         trigger: root.current,
         start: 'top top',
-        end: '+=300%',
+        end: '+=200%',
         pin: pin.current,
         scrub: true,
         onUpdate: (self) => {
@@ -173,15 +207,15 @@ export default function ProductFlip({ reduced }) {
     return (
       <section id="trust" aria-labelledby="trust-title" className="bg-black text-[#F2F7F6]">
         <div className="mx-auto max-w-[1200px] px-5 pt-24 md:px-10">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#56B6C6]">Built to be trusted</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-[#56B6C6]">Built to be trusted</p>
           <h2 id="trust-title" className="mt-3 max-w-[18ch] text-[clamp(2rem,4.4vw,3.5rem)] font-medium leading-[0.95] tracking-tightest">
-            It won&apos;t guess, and it shows its uncertainty.
+            It won&apos;t guess, and it shows its readings.
           </h2>
           <div className="mt-14 grid gap-14 md:grid-cols-3">
             {STEPS.map((s) => (
               <div key={s.key}>
                 <PhoneStill src={s.shot} alt={s.alt} />
-                <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-[#56B6C6]">{s.eyebrow}</p>
+                <p className="mt-8 font-mono text-[12px] uppercase tracking-[0.16em] text-[#56B6C6]">{s.eyebrow}</p>
                 <h3 className="mt-2 text-2xl font-medium tracking-[-0.02em]">{s.title}</h3>
                 <p className="mt-2 text-white/65">{s.body}</p>
               </div>
@@ -210,13 +244,13 @@ export default function ProductFlip({ reduced }) {
 
         <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-[1440px] px-5 pt-24 md:px-10 md:pt-[18vh]">
           <div className="max-w-[360px]" aria-live="polite">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: theme.sub }}>
+            <p className="font-mono text-[12px] uppercase tracking-[0.16em]" style={{ color: theme.sub }}>
               Built to be trusted · {STEPS[state].eyebrow}
             </p>
             <h2 id="trust-title" key={state} className="mt-3 animate-[nvIn_.6s_ease-out] text-[clamp(1.8rem,3.4vw,2.9rem)] font-medium leading-[0.98] tracking-tightest">
               {STEPS[state].title}
             </h2>
-            <p className="mt-4 hidden text-[15px] leading-relaxed md:block" style={{ color: theme.sub }}>
+            <p className="mt-3 text-[14px] leading-relaxed md:mt-4 md:text-[15px]" style={{ color: theme.sub }}>
               {STEPS[state].body}
             </p>
             <p className="sr-only">{STEPS[state].alt}</p>
@@ -238,7 +272,7 @@ export default function ProductFlip({ reduced }) {
             <span
               key={`${s.key}-${j}`}
               aria-hidden="true"
-              className={`absolute ${b.pos} hidden rounded-full px-4 py-2 font-mono text-[11px] tracking-[0.06em] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)] transition-all duration-500 sm:block`}
+              className={`absolute ${b.pos} left-[calc(50%+19vh)] hidden whitespace-nowrap rounded-full px-4 py-2 font-mono text-[12px] tracking-[0.06em] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)] transition-all duration-500 lg:block`}
               style={{
                 background: theme.badge,
                 color: theme.badgeFg,

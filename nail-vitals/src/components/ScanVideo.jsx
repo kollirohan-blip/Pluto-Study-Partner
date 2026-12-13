@@ -1,21 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
-import reportShot from '../assets/screens/06-report-card.webp';
-import checksShot from '../assets/screens/09-check-numbers.webp';
+import videoSrc from '../assets/video/nail-vitals-45s.mp4';
 
 /**
- * "Watch a real scan". Set SCAN_VIDEO to the 30–45 s phone screen recording
- * (e.g. put it at public/scan.mp4 and use '/scan.mp4'). Until it exists, the
- * dialog says so plainly and shows real screens instead of pretending.
+ * "Watch the 45-second video": the team's RSQ video (43 s, 720p, captions
+ * burned in). In the single-file build Vite inlines it as a data URI; it is
+ * turned into a blob URL before playing, since some browsers (Safari) won't
+ * seek inside a long data: video.
  */
-export const SCAN_VIDEO = null;
+// The same video, as submitted to HOSA (unlisted on YouTube)
+export const YOUTUBE_URL = 'https://youtu.be/6X2GG01MIgE';
 
 export const openScan = () => window.dispatchEvent(new CustomEvent('nv:open-scan'));
 
+let blobUrl = null;
+function playableSrc() {
+  if (!videoSrc.startsWith('data:')) return Promise.resolve(videoSrc);
+  if (blobUrl) return Promise.resolve(blobUrl);
+  return fetch(videoSrc)
+    .then((r) => r.blob())
+    .then((b) => (blobUrl = URL.createObjectURL(b)))
+    .catch(() => videoSrc);
+}
+
 export default function ScanVideo() {
   const [open, setOpen] = useState(false);
-  const dialog = useRef(null);
+  const [src, setSrc] = useState(null);
   const closeBtn = useRef(null);
   const opener = useRef(null);
+  const video = useRef(null);
 
   useEffect(() => {
     const onOpen = () => {
@@ -28,68 +40,82 @@ export default function ScanVideo() {
 
   useEffect(() => {
     if (!open) return undefined;
+    let alive = true;
+    playableSrc().then((s) => alive && setSrc(s));
     closeBtn.current?.focus();
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
     document.documentElement.style.overflow = 'hidden';
     return () => {
+      alive = false;
       window.removeEventListener('keydown', onKey);
       document.documentElement.style.overflow = '';
       opener.current?.focus?.();
     };
   }, [open]);
 
+  // Start playing once the source is ready (the click that opened the dialog
+  // counts as the user's go-ahead for sound; if the browser still refuses,
+  // the controls are there)
+  useEffect(() => {
+    if (open && src) video.current?.play().catch(() => {});
+  }, [open, src]);
+
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && setOpen(false)}
       data-lenis-prevent
     >
       <div
-        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-labelledby="scan-title"
-        className="max-h-[92svh] w-full max-w-[760px] overflow-y-auto rounded-[22px] border border-white/10 bg-[#0B0F11] p-6 text-[#F2F7F6] shadow-2xl md:p-8"
+        className="max-h-[92svh] w-full max-w-[960px] overflow-y-auto rounded-[22px] border border-white/10 bg-[#0B0F11] p-5 text-[#F2F7F6] shadow-2xl md:p-7"
       >
         <div className="flex items-start justify-between gap-6">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#56B6C6]">Watch a real scan</p>
-            <h2 id="scan-title" className="mt-2 text-[26px] font-medium leading-tight tracking-[-0.02em]">
-              {SCAN_VIDEO ? 'One full scan, recorded on iPhone' : 'The scan recording is being filmed'}
+            <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-[#56B6C6]">The 45-second video</p>
+            <h2 id="scan-title" className="mt-2 text-[22px] font-medium leading-tight tracking-[-0.02em] md:text-[26px]">
+              Nail Vitals: clubbing, measured
             </h2>
           </div>
           <button
             ref={closeBtn}
             type="button"
             onClick={() => setOpen(false)}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/25 hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            aria-label="Close"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/25 hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            aria-label="Close video"
           >
             ✕
           </button>
         </div>
 
-        {SCAN_VIDEO ? (
-          <video className="mt-6 w-full rounded-[14px] bg-black" src={SCAN_VIDEO} controls playsInline autoPlay muted />
-        ) : (
-          <>
-            <p className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-white/70">
-              The camera screens can only be recorded on a phone, so a 30–45 second screen recording of
-              one full scan is next on our list. Until it&apos;s ready, these are real screens from the
-              app, shown with sample history.
-            </p>
-            <div className="mt-6 grid grid-cols-2 gap-4">
-              {[
-                [reportShot, 'Result screen: Nothing stood out today, 166.8° ± 3°, Typical, 6 of 6 checks passed'],
-                [checksShot, 'Measurement checks: all 6 passed, each with its number and pass rule'],
-              ].map(([src, alt]) => (
-                <img key={src} src={src} alt={alt} className="w-full rounded-[18px] border border-white/10" />
-              ))}
-            </div>
-          </>
-        )}
+        <div className="mt-5 aspect-video w-full overflow-hidden rounded-[14px] bg-black">
+          {src && (
+            <video
+              ref={video}
+              className="h-full w-full"
+              src={src}
+              controls
+              playsInline
+              preload="auto"
+              aria-label="Nail Vitals RSQ video, 43 seconds, with captions"
+            />
+          )}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <p className="text-[14px] leading-relaxed text-white/60">Captions are built into the video. A screening aid, not a diagnosis.</p>
+          <a
+            href={YOUTUBE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 px-5 text-[14px] text-white/85 transition-colors hover:bg-white hover:text-black"
+          >
+            Watch on YouTube <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
     </div>
   );

@@ -138,8 +138,8 @@ export class PhoneScene {
     this.renderer.setSize(r.width, r.height, false);
     this.camera.aspect = r.width / Math.max(1, r.height);
     // keep the phone a consistent fraction of the viewport height
-    this.camera.position.z = r.width < 768 ? 23 : 17;
-    this.baseY = r.width < 768 ? -1.9 : 0; // clear the headline on phones
+    this.camera.position.z = r.width < 768 ? 25 : 17;
+    this.baseY = r.width < 768 ? -2.7 : 0; // clear the headline and its text on phones
     this.camera.updateProjectionMatrix();
   }
 

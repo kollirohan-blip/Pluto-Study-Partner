@@ -7,29 +7,36 @@ const CARDS = [
     key: 'beta',
     label: 'Beta · try it today',
     title: 'Two more signs you can try now',
-    body: 'Terry’s / half-and-half nails from a photo taken from above, and the Schamroth window with two fingers back to back. Beta tests don’t affect your result.',
+    body: 'Terry’s / half-and-half nails (a pale nail with a band at the tip, which can go with liver, heart and kidney disease) and the Schamroth window test. Beta tests don’t affect your result.',
     stat: '2',
     statLabel: 'beta tests',
     tone: 'dark',
   },
   {
     key: 'testing',
-    label: 'In testing',
+    label: 'In development',
     title: 'Four more nail signs',
-    body: 'Spoon nails, pallor, cyanosis and capillary refill. Each is shown only after it passes a written accuracy test.',
+    body: 'Spoon nails, pallor, cyanosis and capillary refill time. A new sign is shown only after it passes a written accuracy test.',
     stat: '4',
-    statLabel: 'signs in testing',
+    statLabel: 'signs in development',
     tone: 'teal',
   },
   {
     key: 'coming',
     label: 'Coming',
     title: 'For your doctor, and for the evidence',
-    body: 'A doctor-ready PDF summary, a drawing of the measured lines on your own photo, and testing with people who have clubbing.',
+    body: 'Clinical testing on people with clubbing, alongside a doctor. A doctor-ready PDF, the measured lines drawn on your own photo, and a free release on the App Store.',
     stat: 'Next',
     statLabel: 'on the roadmap',
     tone: 'paper',
   },
+];
+
+// Kit rule: be fair, never "first" or "only"
+const RELATED = [
+  ['Wang et al., Int J Med Sci 2026', 'AI grading of the nail angle from smartphone images.'],
+  ['Hsu 2024; Fuletra & Ved 2023', 'Nail-angle prototypes that need extra hardware.'],
+  ['Bentley 1976; Husarik 2002', 'Research measurement setups, not apps.'],
 ];
 
 const TONES = {
@@ -126,7 +133,7 @@ export default function GenieFeatures({ reduced }) {
   return (
     <section id="next" ref={root} aria-labelledby="genie-title" className="bg-black px-5 py-24 text-[#F2F7F6] md:px-10 md:py-36">
       <div className="mx-auto max-w-[1200px]">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#56B6C6]">What’s next</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-[#56B6C6]">What’s next</p>
         <h2 id="genie-title" className="mt-3 max-w-[16ch] text-[clamp(2rem,4.6vw,3.75rem)] font-medium leading-[0.95] tracking-tightest">
           More nail signs, one at a time.
         </h2>
@@ -142,7 +149,7 @@ export default function GenieFeatures({ reduced }) {
                 style={{ background: t.bg, color: t.fg }}
               >
                 <div className="flex flex-col justify-between gap-10 p-7 md:p-12">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: t.accent }}>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.16em]" style={{ color: t.accent }}>
                     {c.label}
                   </p>
                   <div>
@@ -153,7 +160,7 @@ export default function GenieFeatures({ reduced }) {
                   </div>
                   <div className="flex items-baseline gap-4 border-t pt-5" style={{ borderColor: t.rule }}>
                     <span className="tabular text-[clamp(2rem,4vw,3rem)] font-medium tracking-[-0.03em]">{c.stat}</span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.14em]" style={{ color: t.sub }}>
+                    <span className="font-mono text-[12px] uppercase tracking-[0.14em]" style={{ color: t.sub }}>
                       {c.statLabel}
                     </span>
                   </div>
@@ -166,6 +173,30 @@ export default function GenieFeatures({ reduced }) {
               </article>
             );
           })}
+        </div>
+
+        <div className="mt-20 grid gap-10 border-t border-white/10 pt-12 lg:grid-cols-[1fr_1.3fr]">
+          <div>
+            <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-[#56B6C6]">Related work</p>
+            <h3 className="mt-3 max-w-[18ch] text-[clamp(1.6rem,3vw,2.4rem)] font-medium leading-tight tracking-[-0.02em]">
+              Others have measured the nail angle too.
+            </h3>
+          </div>
+          <div>
+            <ul className="divide-y divide-white/10 border-y border-white/10">
+              {RELATED.map(([who, what]) => (
+                <li key={who} className="grid gap-1 py-4 md:grid-cols-[14rem_1fr] md:gap-6">
+                  <p className="text-[15px] font-medium">{who}</p>
+                  <p className="text-[15px] leading-relaxed text-white/65">{what}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-[16px] leading-relaxed text-white/80">
+              <span className="font-medium text-white">What Nail Vitals adds:</span> the three published signs
+              measured against their published limits, quality checks that refuse bad photos, its reasoning on
+              screen, a doctor-ready FHIR export, and no extra hardware.
+            </p>
+          </div>
         </div>
       </div>
     </section>

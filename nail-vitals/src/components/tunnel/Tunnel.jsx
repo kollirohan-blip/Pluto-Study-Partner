@@ -46,7 +46,7 @@ export default function Tunnel({ reduced }) {
       ScrollTrigger.create({
         trigger: root.current,
         start: 'top top',
-        end: '+=260%',
+        end: '+=140%',
         pin: pin.current,
         scrub: true,
         onUpdate: (self) => {
@@ -57,11 +57,11 @@ export default function Tunnel({ reduced }) {
       });
       const st = { trigger: root.current, scrub: true };
       // opening copy drifts off as the flight starts
-      gsap.to('[data-tunnel-copy]', { autoAlpha: 0, y: -40, ease: 'none', scrollTrigger: { ...st, start: 'top top', end: '+=45%' } });
-      gsap.to('[data-tunnel-cue]', { autoAlpha: 0, ease: 'none', scrollTrigger: { ...st, start: 'top top', end: '+=15%' } });
+      gsap.to('[data-tunnel-copy]', { autoAlpha: 0, y: -40, ease: 'none', scrollTrigger: { ...st, start: 'top top', end: '+=28%' } });
+      gsap.to('[data-tunnel-cue]', { autoAlpha: 0, ease: 'none', scrollTrigger: { ...st, start: 'top top', end: '+=10%' } });
       // warp burst: light floods in at the jump, then clears to the black page
       gsap
-        .timeline({ scrollTrigger: { ...st, start: 'top top-=185%', end: 'top top-=260%' } })
+        .timeline({ scrollTrigger: { ...st, start: 'top top-=100%', end: 'top top-=140%' } })
         .fromTo('[data-burst]', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.6, ease: 'power2.in', duration: 0.7 })
         .to('[data-burst]', { opacity: 0, ease: 'power1.out', duration: 0.3 })
         .fromTo('[data-blackout]', { opacity: 0 }, { opacity: 1, ease: 'none', duration: 0.3 }, 0.7);
@@ -112,14 +112,14 @@ export default function Tunnel({ reduced }) {
         />
 
         <div data-tunnel-copy className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-[#F2F7F6]">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#56B6C6]">Finger clubbing screening · iPhone</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#56B6C6]">Finger clubbing screening for iPhone</p>
           <p className="mt-5 text-[clamp(3.25rem,11vw,9.5rem)] font-medium leading-[0.9] tracking-tightest">Nail Vitals</p>
           <p className="mt-6 max-w-[38ch] text-[15px] leading-relaxed text-[#F2F7F6]/70 md:text-[17px]">
             Measure what’s usually judged by eye.
           </p>
         </div>
 
-        <div data-tunnel-cue className="pointer-events-none absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#F2F7F6]/55">
+        <div data-tunnel-cue className="pointer-events-none absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 font-mono text-[12px] uppercase tracking-[0.2em] text-[#F2F7F6]/55">
           Scroll to enter
           <span className="block h-8 w-px animate-pulse bg-[#F2F7F6]/50" />
         </div>

@@ -294,7 +294,7 @@ function drawLovibond(ctx, P, s) {
 
   // Callouts
   const fs = Math.max(10, Math.round(13 * Math.min(1.2, s * 1.4)));
-  tag(ctx, vx - 78 * s, vy - 128 * s, [`∠ ${READING.nailAngle.toFixed(1)}° ± 3°`, 'NAIL ANGLE · EXAMPLE'], C.line, fs, 'right');
+  tag(ctx, vx - 78 * s, vy - 128 * s, [`∠ ${READING.nailAngle.toFixed(1)}°`, 'NAIL ANGLE · EXAMPLE'], C.line, fs, 'right');
   tag(ctx, vx + 70 * s, vy - 168 * s, [`${LIMITS.nailAngle}°`, 'LIMIT · JAMA 2001'], '255, 181, 71', fs, 'left');
 }
 
