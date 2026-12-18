@@ -25,7 +25,7 @@ export default function Close({ children }) {
           <p className="mt-2">
             Pitch video:{' '}
             <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" className="normal-case text-[#7FD0DC] underline underline-offset-4 hover:text-white">
-              youtu.be/6X2GG01MIgE
+              youtu.be/oGMdpsyL3q8
             </a>
           </p>
           <p className="mt-2 normal-case tracking-[0.02em]">
